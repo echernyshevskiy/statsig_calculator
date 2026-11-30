@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZUpybMtKoOh34a9NQpKOT70Dai9CJCbcFzu9RhVX3xE='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3U09ge+oRT8GDQvXPqKksAmMB1YXD0DC3HvPn8IrjS4='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
   <title>Планирование и оценка эксперимента</title>
   <style>
@@ -42,6 +42,7 @@
     /* Compact interface typography. Keep explanatory hints readable. */
     body{font-size:14px}button,input,select,textarea{font-size:13px}h1{font-size:clamp(25px,2.8vw,34px)}h2{font-size:18px}h3{font-size:14px}.intro{font-size:13px}.label,.section-label{font-size:12px}.big{font-size:28px}.big.small{font-size:23px}.hero-number{font-size:clamp(32px,3.8vw,46px)}.result-row strong,.rate-summary b{font-size:18px}.tabs button,.metric-tabs button{font-size:12px;padding:8px 12px}.method-button,.example-button,.summary-actions button{font-size:12px}.method-button{padding:8px 12px}.method-panel p,.method-panel li,.learning-guide p,.learning-guide li{font-size:12px}.learning-guide summary,details.foot summary,.advanced-details summary{font-size:13px}
     .passport:not([open]){padding:11px 14px}.passport summary{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;cursor:pointer;list-style:none;color:var(--ink)}.passport summary::-webkit-details-marker{display:none}.passport summary span{font-size:13px;font-weight:800}.passport summary small{font-size:11px;color:var(--muted)}.passport summary::after{content:'⌄';margin-left:auto;color:var(--blue);font-size:17px;line-height:1}.passport[open] summary::after{transform:rotate(180deg)}.passport[open] summary{margin-bottom:10px}.passport summary:focus-visible{outline:3px solid #94c7ed;outline-offset:4px;border-radius:3px}
+    .window-jump{grid-column:1/-1;text-align:left;border:1px solid #b8d5e9;border-radius:9px;background:#e9f4fc;color:#175b91;font-weight:700;padding:10px 12px}.window-jump:focus-visible{outline:3px solid #94c7ed;outline-offset:2px}
   </style>
 </head>
 <body>
@@ -152,6 +153,7 @@
         <div class="field"><div class="field-head"><label class="label" for="actual-alpha">Риск ложной тревоги (α)</label><button type="button" class="help-toggle" aria-label="Пояснение: Уровень значимости α" aria-controls="help-actual-alpha" aria-expanded="false">?</button></div><span class="input-wrap"><select id="actual-alpha"><option value="0.01">1%</option><option value="0.02">2%</option><option value="0.03">3%</option><option value="0.04">4%</option><option value="0.05" selected>5%</option><option value="0.06">6%</option><option value="0.07">7%</option><option value="0.08">8%</option><option value="0.09">9%</option><option value="0.1">10%</option></select></span><div class="help-panel hidden" id="help-actual-alpha"><p><b>Что это?</b> Допустимый риск ложной тревоги, выбранный до запуска.</p><p><b>На что влияет?</b> По нему определяется вердикт для полученного p-значения.</p><p><b>Почему важно?</b> Менять порог после просмотра результата ради значимости нельзя.</p></div></div>
         <div class="field"><div class="field-head"><label class="label" for="actual-sides">Что проверяем</label><button type="button" class="help-toggle" aria-label="Пояснение: Направление проверки" aria-controls="help-actual-sides" aria-expanded="false">?</button></div><span class="input-wrap"><select id="actual-sides"><option value="1">Односторонняя · ЦГ лучше</option><option value="2" selected>Двусторонняя</option></select></span><div class="help-panel hidden" id="help-actual-sides"><p><b>Что это?</b> Односторонняя проверка ищет улучшение; двусторонняя — любое отличие.</p><p><b>На что влияет?</b> Направление меняет p-значение и доверительную границу.</p><p><b>Почему важно?</b> Используйте направление, выбранное до запуска пилота.</p></div></div>
         <div class="section-label">Перед итоговым выводом</div>
+        <button type="button" class="window-jump" id="jump-window">Указать окно наблюдения в «Паспорте показателя» →</button>
         <label class="check-field" for="precheck-metric"><input id="precheck-metric" type="checkbox"><span>Показатель, направление проверки и уровень значимости были выбраны до запуска</span></label>
         <label class="check-field" for="precheck-finish"><input id="precheck-finish" type="checkbox"><span>Пилот дошёл до заранее выбранной даты или объёма</span></label>
         <label class="check-field" for="precheck-assignment"><input id="precheck-assignment" type="checkbox"><span>Назначение группы было стабильным; один клиент не попал в обе группы</span></label>
@@ -444,6 +446,7 @@
     $('denominator-field').classList.toggle('hidden',state.metric!=='share');
     $('passport-note').textContent=passportWarning();
     $('passport-note').style.color=isUnsupportedShare()?'#925500':'';
+    $('jump-window').classList.toggle('hidden',Boolean($('metric-window').value.trim()));
     $('min-useful-hint').textContent=state.metric==='share'?'В процентных пунктах; сравним с доверительным интервалом. Не путайте с MDE.':`В ${currency()} на клиента; сравним с доверительным интервалом. Не путайте с MDE.`;
   }
   function update(){
@@ -489,6 +492,7 @@
   function render(){closeHelp();setExampleOpen(false);document.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stage===state.stage)));document.querySelectorAll('[data-metric]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metric===state.metric)));$('plan-form').classList.toggle('hidden',state.stage!=='plan');$('actual-form').classList.toggle('hidden',state.stage!=='actual');$('form-title').textContent=state.stage==='plan'?'Параметры эксперимента':'Фактические данные';document.querySelectorAll('[data-for]').forEach(el=>el.classList.toggle('hidden',!el.dataset.for.split(' ').includes(state.metric)));$('cg-n-label').textContent=state.metric==='amount'?'Клиентов с событием в КГ':'Клиентов в КГ';$('tg-n-label').textContent=state.metric==='amount'?'Клиентов с событием в ЦГ':'Клиентов в ЦГ';$('cg-mean-label').textContent=state.metric==='user'?'Средняя сумма на всех клиентов КГ':'Средняя сумма у клиентов с событием';$('tg-mean-label').textContent=state.metric==='user'?'Средняя сумма на всех клиентов ЦГ':'Средняя сумма у клиентов с событием';$('metric-explainer').textContent=state.metric==='share'?'Отклик — доля клиентов с выбранным событием.':state.metric==='amount'?'Среднее среди клиентов с событием: одно значение на клиента. Клиенты без события не входят.':'Среднее на всех распределённых клиентов: одно значение на клиента, включая нули и убытки.';update()}
   document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListener('input',update));
   $('download-summary').addEventListener('click',downloadSummary);
+  $('jump-window').addEventListener('click',()=>{$('metric-passport').open=true;$('metric-window').focus();$('metric-window').scrollIntoView({block:'center',behavior:'smooth'})});
   $('copy-plan-settings').addEventListener('click',()=>{$('actual-alpha').value=$('alpha').value;$('actual-sides').value=$('sides').value;$('planned-split').value=$('split').value;const plannedUseful=state.metric==='share'?val('base-share')*val('lift')/100:state.metric==='amount'?val('base-mean')*val('lift')/100:val('user-lift');if(Number.isFinite(plannedUseful))$('min-useful').value=String(plannedUseful);update()});
   const sharedMetricIds=['base-mean','base-sd','tg-sd-plan','cg-n','tg-n','cg-mean','tg-mean','cg-sd','tg-sd','min-useful'];
   const initialSharedValues=Object.fromEntries(sharedMetricIds.map(id=>[id,$(id).value]));
