@@ -122,6 +122,9 @@ assert.match(result(), /Сколько клиентов нужно/);
 
 click('stage:actual');
 assert.match(result(), /От результата к решению/);
+assert(result().indexOf('Фактическая разница') < result().indexOf('Проверка перед решением'));
+assert.match(result(), /data-download-summary/);
+assert.match(result(), /Следующий шаг:/);
 input('denominator', 'conditional');
 assert.match(result(), /Уточните знаменатель отклика/);
 input('denominator', 'all');
