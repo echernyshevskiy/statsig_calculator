@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3U09ge+oRT8GDQvXPqKksAmMB1YXD0DC3HvPn8IrjS4='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tjUnwIgx9qO8Rx4pcHmTv7NJFlTxUUW+xZZ6yx/3Mcw='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
   <title>Планирование и оценка эксперимента</title>
   <style>
@@ -43,6 +43,7 @@
     body{font-size:14px}button,input,select,textarea{font-size:13px}h1{font-size:clamp(25px,2.8vw,34px)}h2{font-size:18px}h3{font-size:14px}.intro{font-size:13px}.label,.section-label{font-size:12px}.big{font-size:28px}.big.small{font-size:23px}.hero-number{font-size:clamp(32px,3.8vw,46px)}.result-row strong,.rate-summary b{font-size:18px}.tabs button,.metric-tabs button{font-size:12px;padding:8px 12px}.method-button,.example-button,.summary-actions button{font-size:12px}.method-button{padding:8px 12px}.method-panel p,.method-panel li,.learning-guide p,.learning-guide li{font-size:12px}.learning-guide summary,details.foot summary,.advanced-details summary{font-size:13px}
     .passport:not([open]){padding:11px 14px}.passport summary{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;cursor:pointer;list-style:none;color:var(--ink)}.passport summary::-webkit-details-marker{display:none}.passport summary span{font-size:13px;font-weight:800}.passport summary small{font-size:11px;color:var(--muted)}.passport summary::after{content:'⌄';margin-left:auto;color:var(--blue);font-size:17px;line-height:1}.passport[open] summary::after{transform:rotate(180deg)}.passport[open] summary{margin-bottom:10px}.passport summary:focus-visible{outline:3px solid #94c7ed;outline-offset:4px;border-radius:3px}
     .window-jump{grid-column:1/-1;text-align:left;border:1px solid #b8d5e9;border-radius:9px;background:#e9f4fc;color:#175b91;font-weight:700;padding:10px 12px}.window-jump:focus-visible{outline:3px solid #94c7ed;outline-offset:2px}
+    .input-error{display:block;margin-top:6px;color:#a73836;font-size:12px;font-weight:700}.field [aria-invalid="true"],.decision-input [aria-invalid="true"]{border-color:#b54849!important;box-shadow:0 0 0 2px #fff0ee}.stale-result{opacity:.65;pointer-events:none}.stale-result .hero-result{filter:grayscale(.35)}
   </style>
 </head>
 <body>
@@ -449,12 +450,24 @@
     $('jump-window').classList.toggle('hidden',Boolean($('metric-window').value.trim()));
     $('min-useful-hint').textContent=state.metric==='share'?'В процентных пунктах; сравним с доверительным интервалом. Не путайте с MDE.':`В ${currency()} на клиента; сравним с доверительным интервалом. Не путайте с MDE.`;
   }
+  let lastValidHtml='',lastValidStage='',lastValidMetric='';
+  function clearFieldError(){document.querySelectorAll('.input-error').forEach(el=>el.remove());document.querySelectorAll('[aria-invalid="true"]').forEach(el=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')})}
+  function showFieldError(message){
+    const active=document.activeElement;
+    const fields=state.stage==='plan'?['base-share','base-mean','base-sd','tg-sd-plan','lift','user-lift','split','deal-rate','deal-lift','alpha','power','sides','available']:['min-useful','actual-alpha','actual-sides','cg-n','tg-n','planned-split','allocated-cg','allocated-tg','cg-success','tg-success','cg-mean','tg-mean','cg-sd','tg-sd'];
+    const visible=fields.map($).filter(el=>el&&typeof el.closest==='function'&&!el.closest('.hidden'));
+    const target=visible.find(el=>el.validity&&!el.validity.valid)||(visible.includes(active)?active:null);
+    if(!target)return;
+    const note=document.createElement('span');note.className='input-error';note.id=`error-${target.id}`;note.textContent=message;
+    target.setAttribute('aria-invalid','true');target.setAttribute('aria-describedby',note.id);target.closest('.field,.decision-input').appendChild(note);
+    if(active!==target)target.focus();
+  }
   function update(){
-    refreshPassport();state.lastResult=null;
+    refreshPassport();clearFieldError();state.lastResult=null;
     $('amount-lift-hint').textContent=`Минимальное полезное улучшение; 1000 ${currency()} → 1100 ${currency()} = +10%`;
     $('amount-lift-help').textContent=`При чеке 1000 ${currency()} аплифт 10% означает 1100 ${currency()} в ЦГ, или +100 ${currency()}.`;
-    try{const html=state.stage==='plan'?planV2():actualV2();$('result-area').innerHTML=html;const number=(html.match(/<div class="hero-number">([^<]+)<\/div>/)||[])[1];$('result-announcement').textContent=number?`${state.stage==='plan'?'Необходимая база':'Фактическая разница'}: ${number}`:''}
-    catch(e){$('result-area').innerHTML=`<div class="error-box">${escapeHtml(e.message)}</div>`;$('result-announcement').textContent=e.message}
+    try{const html=state.stage==='plan'?planV2():actualV2();$('result-area').innerHTML=html;lastValidHtml=html;lastValidStage=state.stage;lastValidMetric=state.metric;const number=(html.match(/<div class="hero-number">([^<]+)<\/div>/)||[])[1];$('result-announcement').textContent=number?`${state.stage==='plan'?'Необходимая база':'Фактическая разница'}: ${number}`:''}
+    catch(e){showFieldError(e.message);const prior=lastValidStage===state.stage&&lastValidMetric===state.metric?`<div class="stale-result" aria-hidden="true">${lastValidHtml}</div>`:'';$('result-area').innerHTML=`<div class="error-box" role="alert">Исправьте ввод: ${escapeHtml(e.message)}${prior?' Предыдущий результат устарел и не подходит для решения.':''}</div>${prior}`;$('result-announcement').textContent=e.message}
     $('download-summary').disabled=!state.lastResult;
   }
   function summaryText(){
