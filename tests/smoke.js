@@ -122,6 +122,7 @@ assert.match(result(), /Сколько клиентов нужно/);
 
 click('stage:actual');
 assert.match(result(), /От результата к решению/);
+assert.match(result(), /Демонстрационные числа/);
 assert(result().indexOf('Фактическая разница') < result().indexOf('Проверка перед решением'));
 assert.match(result(), /data-download-summary/);
 assert.match(result(), /Следующий шаг:/);
@@ -136,6 +137,7 @@ input('guardrail-list', '<img src=x onerror=alert(1)>');
 assert.doesNotMatch(result(), /<img src=x/);
 input('guardrail-list', 'Жалобы не выше +1 п. п.');
 check('precheck-metric');
+check('precheck-own-data');
 check('precheck-finish');
 check('precheck-assignment');
 check('precheck-window');
