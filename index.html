@@ -53,6 +53,10 @@
     .next-step{margin-top:16px;color:var(--ink);font-size:13px;line-height:1.5}.result-stack .summary-actions{padding-top:14px;border-top:1px solid var(--line)}
     .form-grid>.settings-summary{grid-column:1/-1}
     .text-action{border:0;background:none;color:#175b91;font-weight:700;text-decoration:underline;text-underline-offset:2px;padding:3px 2px}.text-action:focus-visible{outline:3px solid #94c7ed;outline-offset:2px}
+    .help-toggle{position:relative;isolation:isolate;width:40px;height:40px;border:0;background:transparent}
+    .help-toggle::before{content:'';position:absolute;inset:8px;z-index:-1;border:1px solid #adc7db;border-radius:50%;background:#f2f8fc}
+    .help-toggle:hover,.help-toggle[aria-expanded=true]{background:transparent}.help-toggle:hover::before,.help-toggle[aria-expanded=true]::before{background:#dceef9}
+    .hero-result .help-toggle{border:0;background:transparent}.hero-result .help-toggle::before{background:rgba(255,255,255,.18);border-color:#dcebf5}
   </style>
 </head>
 <body>
