@@ -118,6 +118,18 @@ const exportReady = () => !result().includes('class="error-box"') && result().in
 function clickExport() { byId('result-area').events.click[0]({ target: { closest: selector => selector === '[data-download-summary]' ? {} : null } }); }
 
 assert.match(result(), /Сколько клиентов нужно/);
+assert.equal(byId('current-metric-name').textContent, 'Сделка');
+input('metric-name', 'Заявка');
+assert.equal(byId('current-metric-name').textContent, 'Заявка');
+assert.match(result(), /Показатель: Заявка/);
+assert.match(result(), /summary-note-plan">Показатель: Заявка/);
+click('edit-metric-name');
+assert.equal(byId('metric-passport').open, true);
+assert.equal(document.activeElement, byId('metric-name'));
+input('metric-name', 'custom');
+input('custom-metric', '<img src=x onerror=alert(1)>');
+assert.doesNotMatch(result(), /<img src=x/);
+input('metric-name', 'Сделка');
 assert(result().indexOf('Хватит ли доступной базы?') < result().indexOf('data-download-summary'));
 assert(result().indexOf('data-download-summary') < result().indexOf('Мощность по сплитам'));
 assert.match(result(), /До запуска задайте одинаковое окно наблюдения/);
