@@ -102,7 +102,7 @@ const context = {
   Blob, Intl, setTimeout() {}
 };
 vm.runInNewContext(script, context, { filename: 'experiment-calculator.html' });
-function input(id, value) { byId(id).value = String(value); for (const fn of byId(id).events.input || []) fn(); }
+function input(id, value) { byId(id).focus(); byId(id).value = String(value); for (const fn of byId(id).events.input || []) fn(); }
 function check(id, value = true) { byId(id).checked = value; for (const fn of byId(id).events.input || []) fn(); }
 function click(name) { byId(name).click(); }
 const result = () => byId('result-area').innerHTML;
@@ -143,6 +143,20 @@ assert.match(result(), /Сколько клиентов нужно/);
 click('stage:actual');
 assert.match(result(), /От результата к решению/);
 assert.match(result(), /Демонстрационные числа/);
+for (const [group, responses] of [['cg-n', 'cg-success'], ['tg-n', 'tg-success']]) {
+  byId(group).focus();
+  for (const partial of [1, 10, 100, 1000]) {
+    input(group, partial);
+    assert.equal(document.activeElement, byId(group), `focus stays on ${group} while entering ${partial}`);
+    if (partial === 10) {
+      assert.equal(byId(group).getAttribute('aria-invalid'), 'true');
+      assert.equal(byId(responses).getAttribute('aria-invalid'), 'true');
+    }
+  }
+  input(group, 5000);
+  assert.equal(document.activeElement, byId(group));
+  assert.equal(byId(group).getAttribute('aria-invalid'), null);
+}
 assert(result().indexOf('Фактическая разница') < result().indexOf('Проверка перед решением'));
 assert.match(result(), /data-download-summary/);
 assert.match(result(), /Следующий шаг:/);
@@ -189,6 +203,7 @@ input('tg-n', 5000);
 input('tg-success', 6000);
 assert.match(result(), /Число клиентов с событием должно быть целым/);
 assert.equal(byId('tg-success').getAttribute('aria-invalid'), 'true');
+assert.equal(byId('tg-n').getAttribute('aria-invalid'), 'true');
 assert.equal(byId('cg-success').getAttribute('aria-invalid'), null);
 input('tg-success', 650);
 input('guardrail-status', 'harm');

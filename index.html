@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HdvrIY2WRzUDmDld1gB9+bj9z5Qs5dy8gGEpxO/JinY='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AR4tUud5d4XdKzpweYhmcAJDv7DCxrAi8pg4tdEMWKo='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
   <title>Планирование и оценка эксперимента</title>
   <style>
@@ -392,7 +392,7 @@
     const z=invNormal(1-alpha/sides);
     if(share){
       const x0=val('cg-success'),x1=val('tg-success');
-      if(!Number.isSafeInteger(x0)||!Number.isSafeInteger(x1)||x0<0||x1<0||x0>n0||x1>n1)throw inputError('Число клиентов с событием должно быть целым и не превышать размер группы.',...(!Number.isSafeInteger(x0)||x0<0||x0>n0?['cg-success']:[]),...(!Number.isSafeInteger(x1)||x1<0||x1>n1?['tg-success']:[]));
+      if(!Number.isSafeInteger(x0)||!Number.isSafeInteger(x1)||x0<0||x1<0||x0>n0||x1>n1)throw inputError('Число клиентов с событием должно быть целым и не превышать размер группы.',...(!Number.isSafeInteger(x0)||x0<0||x0>n0?['cg-success',...(x0>n0?['cg-n']:[])]:[]),...(!Number.isSafeInteger(x1)||x1<0||x1>n1?['tg-success',...(x1>n1?['tg-n']:[])]:[]));
       mean0=x0/n0;mean1=x1/n1;qualityCounts=`КГ: ${fmt(x0)} событий, ${fmt(n0-x0)} без события (из ${fmt(n0)}); ЦГ: ${fmt(x1)} событий, ${fmt(n1-x1)} без события (из ${fmt(n1)}).`;
       const pooled=(x0+x1)/(n0+n1),seTest=Math.sqrt(pooled*(1-pooled)*(1/n0+1/n1));
       se=Math.sqrt(mean0*(1-mean0)/n0+mean1*(1-mean1)/n1);
@@ -477,7 +477,8 @@
     const note=document.createElement('span');note.className='input-error';note.id=`error-${target.id}`;note.textContent=error.message;
     for(const field of named.length?named:[target]){field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby',note.id)}
     target.closest('.field,.decision-input').appendChild(note);
-    if(!named.includes(active)&&active!==target)target.focus();
+    // Live recalculation must not move focus away from another field while the user types.
+    if(!visible.includes(active)&&active!==target)target.focus();
   }
   function update(){
     refreshPassport();clearFieldError();state.lastResult=null;
