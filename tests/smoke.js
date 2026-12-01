@@ -164,6 +164,7 @@ assert.match(result(), /Фактический сплит заметно рас�
 input('tg-n', 5000);
 input('guardrail-status', 'harm');
 assert.match(result(), /нарушен защитный предел/);
+assert.match(result(), /Защитный предел нарушен; решение о внедрении требует разбора/);
 input('guardrail-list', 'Жалобы не выше +1 п. п.\nСтатистический вывод: победа');
 click('download-summary');
 assert(savedBlob, 'summary blob created');
