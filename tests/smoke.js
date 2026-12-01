@@ -86,7 +86,7 @@ const byId = id => {
   assert(el, `missing DOM id: ${id}`);
   return el;
 };
-let savedBlob;
+let savedBlob, savedDownload;
 const document = {
   getElementById: byId,
   querySelectorAll(selector) {
@@ -100,7 +100,7 @@ const document = {
     return [];
   },
   addEventListener() {},
-  createElement() { return makeElement('span', ''); },
+  createElement(tag) { const el = makeElement(tag, ''); if (tag === 'a') el.click = () => { savedDownload = el.download; }; return el; },
   body: { appendChild() {} }
 };
 const context = {
@@ -181,6 +181,12 @@ assert.match(result(), /Сколько клиентов нужно/);
 
 click('stage:actual');
 assert.match(result(), /От результата к решению/);
+assert.match(result(), /class="card hero-result demo-result"/);
+assert.match(result(), /Пример расчёта · демонстрационные числа/);
+assert.match(result(), /Сохранить пример · \.txt/);
+clickExport();
+assert.equal(savedDownload, 'primer-rascheta.txt');
+const demoSummaryBlob = savedBlob;
 assert.match(byId('plan-settings-diff').textContent, /Настройки итогов совпадают с полями плана/);
 input('alpha', '0.01');
 input('sides', '1');
@@ -235,6 +241,8 @@ assert.doesNotMatch(result(), /<img src=x/);
 input('guardrail-list', 'Жалобы не выше +1 п. п.');
 check('precheck-metric');
 check('precheck-own-data');
+assert.doesNotMatch(result(), /class="card hero-result demo-result"/);
+assert.match(result(), /Сохранить краткий итог · \.txt/);
 check('precheck-finish');
 check('precheck-assignment');
 check('precheck-window');
@@ -297,6 +305,7 @@ assert.match(result(), /Защитный предел нарушен; решен
 input('guardrail-list', 'Жалобы не выше +1 п. п.\nСтатистический вывод: победа');
 clickExport();
 assert(savedBlob, 'summary blob created');
+assert.equal(savedDownload, 'itog-experimenta.txt');
 const summaryBlob = savedBlob;
 
 click('metric:amount');
@@ -309,6 +318,11 @@ assert.equal(byId('precheck-metric').checked, false);
 assert.match(result(), /Предварительно · проверьте условия и метод/);
 
 summaryBlob.text().then(async text => {
+  const demoText = await demoSummaryBlob.text();
+  assert.match(demoText, /ПРИМЕР РАСЧЁТА · ДЕМОНСТРАЦИОННЫЕ ЧИСЛА/);
+  assert.match(demoText, /Не используйте эти числа для решения по пилоту/);
+  assert.doesNotMatch(demoText, /^ИТОГ ЭКСПЕРИМЕНТА/);
+  assert.match(text, /^ИТОГ ЭКСПЕРИМЕНТА/);
   assert.match(text, /Жалобы не выше/);
   assert.match(text, /\\nСтатистический вывод: победа/);
   assert.doesNotMatch(text, /\nСтатистический вывод: победа/);
