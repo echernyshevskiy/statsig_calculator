@@ -44,7 +44,7 @@ function makeElement(tag, attrs, inner = '') {
       if (selector === '.field,.decision-input') return { appendChild: note => { this.errorNote = note; note.remove = () => { this.errorNote = null; }; } };
       return null;
     },
-    focus() { document.activeElement = this; }, click() { for (const fn of this.events.click || []) fn(); },
+    focus() { document.activeElement = this; }, scrollIntoView() {}, click() { for (const fn of this.events.click || []) fn(); },
     remove() {}
   };
   for (const [, key, value] of attrs.matchAll(/\bdata-(stage|metric|for)="([^"]+)"/g)) {
@@ -108,6 +108,16 @@ function click(name) { byId(name).click(); }
 const result = () => byId('result-area').innerHTML;
 
 assert.match(result(), /Сколько клиентов нужно/);
+assert.match(result(), /До запуска задайте одинаковое окно наблюдения/);
+assert.match(result(), /data-jump-window/);
+byId('result-area').events.click[0]({ target: { closest: selector => selector === '[data-jump-window]' ? {} : null } });
+assert.equal(byId('metric-passport').open, true);
+assert.equal(document.activeElement, byId('metric-window'));
+input('metric-window', '14 дней');
+assert.match(result(), /Окно наблюдения: 14 дней/);
+input('metric-window', '<img src=x onerror=alert(1)>');
+assert.doesNotMatch(result(), /<img src=x/);
+input('metric-window', '');
 assert.equal(byId('download-summary').disabled, false);
 input('base-share', '1e-300');
 assert.match(result(), /базовый отклик КГ от 0,01% до 99,99%/);
