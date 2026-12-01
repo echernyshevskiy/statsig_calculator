@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d4Tcqk1HMSIiBzwlGJXkmL8gmXtvd20v7/u7faN6bSo='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qwrDDwezdyVu5MUsyWu7eMOBb7v97+6snv3DEjAQa6o='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
   <title>Планирование и оценка эксперимента</title>
   <style>
@@ -522,7 +522,7 @@
   $('download-summary').addEventListener('click',downloadSummary);
   $('result-area').addEventListener('click',event=>{if(event.target.closest('[data-download-summary]'))downloadSummary()});
   $('jump-window').addEventListener('click',()=>{$('metric-passport').open=true;$('metric-window').focus();$('metric-window').scrollIntoView({block:'center',behavior:'smooth'})});
-  $('copy-plan-settings').addEventListener('click',()=>{$('actual-alpha').value=$('alpha').value;$('actual-sides').value=$('sides').value;$('planned-split').value=$('split').value;const plannedUseful=state.metric==='share'?val('base-share')*val('lift')/100:state.metric==='amount'?val('base-mean')*val('lift')/100:val('user-lift');if(Number.isFinite(plannedUseful))$('min-useful').value=String(plannedUseful);update()});
+  $('copy-plan-settings').addEventListener('click',()=>{$('actual-alpha').value=$('alpha').value;$('actual-sides').value=$('sides').value;$('planned-split').value=$('split').value;update()});
   const sharedMetricIds=['base-mean','base-sd','tg-sd-plan','cg-n','tg-n','cg-mean','tg-mean','cg-sd','tg-sd','min-useful'];
   const initialSharedValues=Object.fromEntries(sharedMetricIds.map(id=>[id,$(id).value]));
   const metricDrafts={};
