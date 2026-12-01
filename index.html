@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qwrDDwezdyVu5MUsyWu7eMOBb7v97+6snv3DEjAQa6o='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HdvrIY2WRzUDmDld1gB9+bj9z5Qs5dy8gGEpxO/JinY='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
   <title>Планирование и оценка эксперимента</title>
   <style>
@@ -338,18 +338,18 @@
     const sd=val('base-sd'),sdT=val('tg-sd-plan'),effect=user?val('user-lift'):val('lift')/100,r=1-val('split')/100;
     const alpha=val('alpha'),power=val('power'),sides=val('sides'),available=val('available');
     const deal0=conditional?val('deal-rate')/100:1,deal1=conditional?deal0*(1+val('deal-lift')/100):1;
-    if(!(Number.isFinite(base)&&(user||base>0)&&(share?base>=.0001&&base<=.9999:true)))throw Error(share?'Укажите базовый отклик КГ от 0,01% до 99,99%.':user?'Укажите среднюю сумму на всех участников КГ.':'Укажите положительное среднее значение в КГ.');
-    if(!share&&!(Number.isFinite(sd)&&Number.isFinite(sdT)&&sd>=.0001&&sdT>=.0001))throw Error('Укажите стандартное отклонение суммы не меньше 0,0001 отдельно для КГ и ЦГ.');
-    if(!(Number.isFinite(effect)&&effect>=.0001))throw Error(user?'Целевой прирост на клиента должен быть не меньше 0,0001.':'Целевой эффект/аплифт должен быть не меньше 0,01%.');
-    if(!(r>=.01&&r<=.99))throw Error('Укажите долю КГ от 1% до 99%.');
-    if(!Number.isSafeInteger(available)||available<4)throw Error('Доступная база должна быть целым числом не меньше 4 клиентов.');
-    if(!(alpha>=.01&&alpha<=.1&&power>=.6&&power<=.95))throw Error('Выберите уровень значимости от 1% до 10% и мощность от 60% до 95%.');
-    if(![1,2].includes(sides))throw Error('Выберите направление проверки.');
+    if(!(Number.isFinite(base)&&(user||base>0)&&(share?base>=.0001&&base<=.9999:true)))throw inputError(share?'Укажите базовый отклик КГ от 0,01% до 99,99%.':user?'Укажите среднюю сумму на всех участников КГ.':'Укажите положительное среднее значение в КГ.',share?'base-share':'base-mean');
+    if(!share&&!(Number.isFinite(sd)&&Number.isFinite(sdT)&&sd>=.0001&&sdT>=.0001))throw inputError('Укажите стандартное отклонение суммы не меньше 0,0001 отдельно для КГ и ЦГ.',...(!Number.isFinite(sd)||sd<.0001?['base-sd']:[]),...(!Number.isFinite(sdT)||sdT<.0001?['tg-sd-plan']:[]));
+    if(!(Number.isFinite(effect)&&effect>=.0001))throw inputError(user?'Целевой прирост на клиента должен быть не меньше 0,0001.':'Целевой эффект/аплифт должен быть не меньше 0,01%.',user?'user-lift':'lift');
+    if(!(r>=.01&&r<=.99))throw inputError('Укажите долю КГ от 1% до 99%.','split');
+    if(!Number.isSafeInteger(available)||available<4)throw inputError('Доступная база должна быть целым числом не меньше 4 клиентов.','available');
+    if(!(alpha>=.01&&alpha<=.1&&power>=.6&&power<=.95))throw inputError('Выберите уровень значимости от 1% до 10% и мощность от 60% до 95%.',...(!(alpha>=.01&&alpha<=.1)?['alpha']:[]),...(!(power>=.6&&power<=.95)?['power']:[]));
+    if(![1,2].includes(sides))throw inputError('Выберите направление проверки.','sides');
     const plannedGroups=groupCounts(available,r);
-    if(plannedGroups.cg<2||plannedGroups.tg<2)throw Error('При этой базе и сплите в одной из групп меньше 2 клиентов. Увеличьте базу или измените сплит.');
-    if(share&&base*(1+effect)>=1)throw Error('Ожидаемый отклик ЦГ достиг 100%. Уменьшите эффект или базовый отклик.');
-    if(conditional&&!(deal0>=.0001&&deal0<=.9999&&val('deal-lift')>=-99&&deal1>0&&deal1<1))throw Error('Укажите частоту события КГ от 0,01% до 99,99% и допустимое изменение частоты в ЦГ.');
-    if(!share&&!(Number.isFinite(base*effect)&&Number.isFinite(sd*sd)&&Number.isFinite(sdT*sdT)))throw Error('Введённые суммы или отклонения слишком велики для точного расчёта.');
+    if(plannedGroups.cg<2||plannedGroups.tg<2)throw inputError('При этой базе и сплите в одной из групп меньше 2 клиентов. Увеличьте базу или измените сплит.','available','split');
+    if(share&&base*(1+effect)>=1)throw inputError('Ожидаемый отклик ЦГ достиг 100%. Уменьшите эффект или базовый отклик.','base-share','lift');
+    if(conditional&&!(deal0>=.0001&&deal0<=.9999&&val('deal-lift')>=-99&&deal1>0&&deal1<1))throw inputError('Укажите частоту события КГ от 0,01% до 99,99% и допустимое изменение частоты в ЦГ.',...(!(deal0>=.0001&&deal0<=.9999)?['deal-rate']:[]),...(!(val('deal-lift')>=-99&&deal1>0&&deal1<1)?['deal-lift']:[]));
+    if(!share&&!(Number.isFinite(base*effect)&&Number.isFinite(sd*sd)&&Number.isFinite(sdT*sdT)))throw inputError('Введённые суммы или отклонения слишком велики для точного расчёта.','base-mean',user?'user-lift':'lift','base-sd','tg-sd-plan');
     const required=neededN(kind,base,effect,r,alpha,power,sd,sides,deal0,deal1,sdT);
     const g=required===null?null:groupCounts(required,r),ga=plannedGroups;
     const ag=analysisCounts(available,r,kind,deal0,deal1);
@@ -380,19 +380,19 @@
     if(isUnsupportedShare())return `<article class="card"><h3>Уточните знаменатель отклика</h3><div class="status warn">${passportWarning()}</div><p class="note">Этот экран проверяет отклик среди всех распределённых клиентов. Условную долю среди клиентов предыдущего этапа нельзя использовать здесь как основной вывод по пилоту.</p></article>`;
     const share=state.metric==='share',user=state.metric==='user',conditional=state.metric==='amount',alpha=val('actual-alpha'),sides=val('actual-sides'),n0=val('cg-n'),n1=val('tg-n');
     const usefulRaw=$('min-useful').value.trim(),useful=usefulRaw===''?null:Number(usefulRaw)/(share?100:1);
-    if(usefulRaw!==''&&!(Number.isFinite(useful)&&useful>=0))throw Error('Минимально полезная разница должна быть неотрицательным числом.');
-    if(!(alpha>=.01&&alpha<=.1&&[1,2].includes(sides)))throw Error('Выберите уровень значимости от 1% до 10% и направление проверки.');
-    if(!Number.isSafeInteger(n0)||!Number.isSafeInteger(n1)||n0<2||n1<2)throw Error(`Число ${conditional?'клиентов с событием':'клиентов'} должно быть целым и не меньше 2 в каждой группе.`);
+    if(usefulRaw!==''&&!(Number.isFinite(useful)&&useful>=0))throw inputError('Минимально полезная разница должна быть неотрицательным числом.','min-useful');
+    if(!(alpha>=.01&&alpha<=.1&&[1,2].includes(sides)))throw inputError('Выберите уровень значимости от 1% до 10% и направление проверки.',...(!(alpha>=.01&&alpha<=.1)?['actual-alpha']:[]),...(![1,2].includes(sides)?['actual-sides']:[]));
+    if(!Number.isSafeInteger(n0)||!Number.isSafeInteger(n1)||n0<2||n1<2)throw inputError(`Число ${conditional?'клиентов с событием':'клиентов'} должно быть целым и не меньше 2 в каждой группе.`,...(!Number.isSafeInteger(n0)||n0<2?['cg-n']:[]),...(!Number.isSafeInteger(n1)||n1<2?['tg-n']:[]));
     const plannedShare=val('planned-split')/100,allocatedCg=conditional?val('allocated-cg'):n0,allocatedTg=conditional?val('allocated-tg'):n1;
-    if(!(plannedShare>=.01&&plannedShare<=.99))throw Error('Укажите плановую долю КГ от 1% до 99%.');
-    if(!Number.isSafeInteger(allocatedCg)||!Number.isSafeInteger(allocatedTg)||allocatedCg<2||allocatedTg<2||!Number.isSafeInteger(allocatedCg+allocatedTg))throw Error('Число всех распределённых клиентов в КГ и ЦГ должно быть целым и не меньше 2.');
-    if(conditional&&(n0>allocatedCg||n1>allocatedTg))throw Error('Число клиентов с событием не может превышать число всех распределённых клиентов в своей группе.');
+    if(!(plannedShare>=.01&&plannedShare<=.99))throw inputError('Укажите плановую долю КГ от 1% до 99%.','planned-split');
+    if(!Number.isSafeInteger(allocatedCg)||!Number.isSafeInteger(allocatedTg)||allocatedCg<2||allocatedTg<2||!Number.isSafeInteger(allocatedCg+allocatedTg))throw inputError('Число всех распределённых клиентов в КГ и ЦГ должно быть целым и не меньше 2.',...(!Number.isSafeInteger(allocatedCg)||allocatedCg<2||!Number.isSafeInteger(allocatedCg+allocatedTg)?[conditional?'allocated-cg':'cg-n']:[]),...(!Number.isSafeInteger(allocatedTg)||allocatedTg<2||!Number.isSafeInteger(allocatedCg+allocatedTg)?[conditional?'allocated-tg':'tg-n']:[]));
+    if(conditional&&(n0>allocatedCg||n1>allocatedTg))throw inputError('Число клиентов с событием не может превышать число всех распределённых клиентов в своей группе.',...(n0>allocatedCg?['cg-n','allocated-cg']:[]),...(n1>allocatedTg?['tg-n','allocated-tg']:[]));
     const split=splitCheck(allocatedCg,allocatedTg,plannedShare),metricFixed=$('precheck-metric').checked,runFinished=$('precheck-finish').checked;
     let mean0,mean1,se,p,twoSidedP,ciLo,ciHi,test,warning='',sparse=false,fisherFallback=false,qualityCounts='';
     const z=invNormal(1-alpha/sides);
     if(share){
       const x0=val('cg-success'),x1=val('tg-success');
-      if(!Number.isSafeInteger(x0)||!Number.isSafeInteger(x1)||x0<0||x1<0||x0>n0||x1>n1)throw Error('Число клиентов с событием должно быть целым и не превышать размер группы.');
+      if(!Number.isSafeInteger(x0)||!Number.isSafeInteger(x1)||x0<0||x1<0||x0>n0||x1>n1)throw inputError('Число клиентов с событием должно быть целым и не превышать размер группы.',...(!Number.isSafeInteger(x0)||x0<0||x0>n0?['cg-success']:[]),...(!Number.isSafeInteger(x1)||x1<0||x1>n1?['tg-success']:[]));
       mean0=x0/n0;mean1=x1/n1;qualityCounts=`КГ: ${fmt(x0)} событий, ${fmt(n0-x0)} без события (из ${fmt(n0)}); ЦГ: ${fmt(x1)} событий, ${fmt(n1-x1)} без события (из ${fmt(n1)}).`;
       const pooled=(x0+x1)/(n0+n1),seTest=Math.sqrt(pooled*(1-pooled)*(1/n0+1/n1));
       se=Math.sqrt(mean0*(1-mean0)/n0+mean1*(1-mean1)/n1);
@@ -415,11 +415,11 @@
       }
     }else{
       mean0=val('cg-mean');mean1=val('tg-mean');const sd0=val('cg-sd'),sd1=val('tg-sd');
-      if(!(Number.isFinite(mean0)&&Number.isFinite(mean1)&&(user||mean0>=0&&mean1>=0)&&Number.isFinite(sd0)&&Number.isFinite(sd1)&&sd0>=.0001&&sd1>=.0001))throw Error(user?'Введите средние суммы и стандартные отклонения не меньше 0,0001 в обеих группах.':'Введите неотрицательные средние суммы и стандартные отклонения не меньше 0,0001 в обеих группах.');
-      if(!(Number.isFinite(sd0*sd0)&&Number.isFinite(sd1*sd1)&&Number.isFinite(mean1-mean0)))throw Error('Введённые суммы или отклонения слишком велики для точного расчёта.');
+      if(!(Number.isFinite(mean0)&&Number.isFinite(mean1)&&(user||mean0>=0&&mean1>=0)&&Number.isFinite(sd0)&&Number.isFinite(sd1)&&sd0>=.0001&&sd1>=.0001))throw inputError(user?'Введите средние суммы и стандартные отклонения не меньше 0,0001 в обеих группах.':'Введите неотрицательные средние суммы и стандартные отклонения не меньше 0,0001 в обеих группах.',...(!Number.isFinite(mean0)||!user&&mean0<0?['cg-mean']:[]),...(!Number.isFinite(mean1)||!user&&mean1<0?['tg-mean']:[]),...(!Number.isFinite(sd0)||sd0<.0001?['cg-sd']:[]),...(!Number.isFinite(sd1)||sd1<.0001?['tg-sd']:[]));
+      if(!(Number.isFinite(sd0*sd0)&&Number.isFinite(sd1*sd1)&&Number.isFinite(mean1-mean0)))throw inputError('Введённые суммы или отклонения слишком велики для точного расчёта.','cg-mean','tg-mean','cg-sd','tg-sd');
       const v0=sd0*sd0/n0,v1=sd1*sd1/n1;se=Math.sqrt(v0+v1);
       const df=(v0+v1)**2/(v0*v0/(n0-1)+v1*v1/(n1-1)),t=(mean1-mean0)/se;
-      if(!(Number.isFinite(se)&&se>0&&Number.isFinite(df)&&df>0))throw Error('При этих суммах и отклонениях t-критерий нельзя вычислить надёжно. Проверьте ввод.');
+      if(!(Number.isFinite(se)&&se>0&&Number.isFinite(df)&&df>0))throw inputError('При этих суммах и отклонениях t-критерий нельзя вычислить надёжно. Проверьте ввод.','cg-sd','tg-sd','cg-n','tg-n');
       twoSidedP=2*(1-tCdf(Math.abs(t),df));p=sides===1?1-tCdf(t,df):twoSidedP;
       const critical=tCritical(alpha,df,sides);ciLo=mean1-mean0-critical*se;ciHi=sides===1?Infinity:mean1-mean0+critical*se;
       test=`${sides===1?'Односторонний':'Двусторонний'} t-критерий Уэлча · df ${fmt(df,1)}`;qualityCounts=user?`КГ: ${fmt(n0)} распределённых клиентов; ЦГ: ${fmt(n1)}. В среднее входят и нулевые значения.`:`КГ: ${fmt(n0)} клиентов с событием; ЦГ: ${fmt(n1)}.`;
@@ -465,23 +465,26 @@
     $('min-useful-hint').textContent=state.metric==='share'?'В процентных пунктах; сравним с доверительным интервалом. Не путайте с MDE.':`В ${currency()} на клиента; сравним с доверительным интервалом. Не путайте с MDE.`;
   }
   let lastValidHtml='',lastValidStage='',lastValidMetric='';
+  function inputError(message,...fieldIds){const error=new Error(message);error.fieldIds=fieldIds;return error}
   function clearFieldError(){document.querySelectorAll('.input-error').forEach(el=>el.remove());document.querySelectorAll('[aria-invalid="true"]').forEach(el=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')})}
-  function showFieldError(message){
+  function showFieldError(error){
     const active=document.activeElement;
     const fields=state.stage==='plan'?['base-share','base-mean','base-sd','tg-sd-plan','lift','user-lift','split','deal-rate','deal-lift','alpha','power','sides','available']:['min-useful','actual-alpha','actual-sides','cg-n','tg-n','planned-split','allocated-cg','allocated-tg','cg-success','tg-success','cg-mean','tg-mean','cg-sd','tg-sd'];
     const visible=fields.map($).filter(el=>el&&typeof el.closest==='function'&&!el.closest('.hidden'));
-    const target=visible.find(el=>el.validity&&!el.validity.valid)||(visible.includes(active)?active:null);
+    const named=(error.fieldIds||[]).map($).filter(el=>visible.includes(el));
+    const target=named[0]||visible.find(el=>el.validity&&!el.validity.valid)||(visible.includes(active)?active:null);
     if(!target)return;
-    const note=document.createElement('span');note.className='input-error';note.id=`error-${target.id}`;note.textContent=message;
-    target.setAttribute('aria-invalid','true');target.setAttribute('aria-describedby',note.id);target.closest('.field,.decision-input').appendChild(note);
-    if(active!==target)target.focus();
+    const note=document.createElement('span');note.className='input-error';note.id=`error-${target.id}`;note.textContent=error.message;
+    for(const field of named.length?named:[target]){field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby',note.id)}
+    target.closest('.field,.decision-input').appendChild(note);
+    if(!named.includes(active)&&active!==target)target.focus();
   }
   function update(){
     refreshPassport();clearFieldError();state.lastResult=null;
     $('amount-lift-hint').textContent=`Минимальное полезное улучшение; 1000 ${currency()} → 1100 ${currency()} = +10%`;
     $('amount-lift-help').textContent=`При чеке 1000 ${currency()} аплифт 10% означает 1100 ${currency()} в ЦГ, или +100 ${currency()}.`;
     try{const html=state.stage==='plan'?planV2():actualV2();$('result-area').innerHTML=html;lastValidHtml=html;lastValidStage=state.stage;lastValidMetric=state.metric;const number=(html.match(/<div class="hero-number">([^<]+)<\/div>/)||[])[1];$('result-announcement').textContent=number?`${state.stage==='plan'?'Необходимая база':'Фактическая разница'}: ${number}`:''}
-    catch(e){showFieldError(e.message);const prior=lastValidStage===state.stage&&lastValidMetric===state.metric?`<div class="stale-result" aria-hidden="true">${lastValidHtml}</div>`:'';$('result-area').innerHTML=`<div class="error-box" role="alert">Исправьте ввод: ${escapeHtml(e.message)}${prior?' Предыдущий результат устарел и не подходит для решения.':''}</div>${prior}`;$('result-announcement').textContent=e.message}
+    catch(e){showFieldError(e);const prior=lastValidStage===state.stage&&lastValidMetric===state.metric?`<div class="stale-result" aria-hidden="true">${lastValidHtml}</div>`:'';$('result-area').innerHTML=`<div class="error-box" role="alert">Исправьте ввод: ${escapeHtml(e.message)}${prior?' Предыдущий результат устарел и не подходит для решения.':''}</div>${prior}`;$('result-announcement').textContent=e.message}
     $('download-summary').disabled=!state.lastResult;
   }
   function summaryText(){

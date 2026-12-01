@@ -37,8 +37,14 @@ function makeElement(tag, attrs, inner = '') {
     },
     addEventListener(type, callback) { (this.events[type] ||= []).push(callback); },
     setAttribute(name, value) { attributes.set(name, value); },
+    removeAttribute(name) { attributes.delete(name); },
     getAttribute(name) { return get(name); },
-    focus() {}, click() { for (const fn of this.events.click || []) fn(); },
+    closest(selector) {
+      if (selector === '.hidden') return classes.has('hidden') ? this : null;
+      if (selector === '.field,.decision-input') return { appendChild: note => { this.errorNote = note; note.remove = () => { this.errorNote = null; }; } };
+      return null;
+    },
+    focus() { document.activeElement = this; }, click() { for (const fn of this.events.click || []) fn(); },
     remove() {}
   };
   for (const [, key, value] of attrs.matchAll(/\bdata-(stage|metric|for)="([^"]+)"/g)) {
@@ -80,11 +86,13 @@ const document = {
     if (selector === '[data-stage]') return [...elements.values()].filter(el => el.dataset.stage);
     if (selector === '[data-metric]') return [...elements.values()].filter(el => el.dataset.metric);
     if (selector === '[data-for]') return [...elements.values()].filter(el => el.dataset.for);
+    if (selector === '.input-error') return [...elements.values()].map(el => el.errorNote).filter(Boolean);
+    if (selector === '[aria-invalid="true"]') return [...elements.values()].filter(el => el.getAttribute('aria-invalid') === 'true');
     if (selector === '.help-toggle[aria-expanded="true"]') return [];
     return [];
   },
   addEventListener() {},
-  createElement() { return makeElement('a', ''); },
+  createElement() { return makeElement('span', ''); },
   body: { appendChild() {} }
 };
 const context = {
@@ -103,8 +111,20 @@ assert.match(result(), /Сколько клиентов нужно/);
 assert.equal(byId('download-summary').disabled, false);
 input('base-share', '1e-300');
 assert.match(result(), /базовый отклик КГ от 0,01% до 99,99%/);
+assert.equal(byId('base-share').getAttribute('aria-invalid'), 'true');
+assert.equal(document.activeElement, byId('base-share'));
 assert.equal(byId('download-summary').disabled, true);
 input('base-share', 10);
+assert.equal(byId('base-share').getAttribute('aria-invalid'), null);
+input('base-share', 90);
+byId('lift').focus();
+input('lift', 20);
+assert.match(result(), /Ожидаемый отклик ЦГ достиг 100%/);
+assert.equal(byId('base-share').getAttribute('aria-invalid'), 'true');
+assert.equal(byId('lift').getAttribute('aria-invalid'), 'true');
+assert.equal(document.activeElement, byId('lift'));
+input('base-share', 10);
+input('lift', 10);
 assert.equal(byId('download-summary').disabled, false);
 click('load-example');
 assert.equal(byId('load-example').getAttribute('aria-expanded'), 'true');
@@ -155,14 +175,22 @@ assert.match(result(), /от нижней доверительной грани�
 input('actual-sides', 2);
 input('min-useful', -1);
 assert.match(result(), /Минимально полезная разница должна быть неотрицательным числом/);
+assert.equal(byId('min-useful').getAttribute('aria-invalid'), 'true');
+assert.equal(document.activeElement, byId('min-useful'));
 assert.equal(byId('download-summary').disabled, true);
 input('min-useful', 1);
+assert.equal(byId('min-useful').getAttribute('aria-invalid'), null);
 input('metric-role', 'diagnostic');
 assert.match(result(), /Его результат сам по себе не объявляет пилот успешным/);
 input('metric-role', 'primary');
 input('tg-n', 8000);
 assert.match(result(), /Фактический сплит заметно расходится с планом/);
 input('tg-n', 5000);
+input('tg-success', 6000);
+assert.match(result(), /Число клиентов с событием должно быть целым/);
+assert.equal(byId('tg-success').getAttribute('aria-invalid'), 'true');
+assert.equal(byId('cg-success').getAttribute('aria-invalid'), null);
+input('tg-success', 650);
 input('guardrail-status', 'harm');
 assert.match(result(), /нарушен защитный предел/);
 assert.match(result(), /Защитный предел нарушен; решение о внедрении требует разбора/);
