@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s33MZnuCnQ3pEeJ9+w4BNlKmQWhFPF02h6JFpWW8Nsg='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Vx/58malupwJBIBbcLf7okazH3ye6nI6176D0BKGDNk='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
   <title>Планирование и оценка эксперимента</title>
   <style>
@@ -57,6 +57,7 @@
     .help-toggle::before{content:'';position:absolute;inset:8px;z-index:-1;border:1px solid #adc7db;border-radius:50%;background:#f2f8fc}
     .help-toggle:hover,.help-toggle[aria-expanded=true]{background:transparent}.help-toggle:hover::before,.help-toggle[aria-expanded=true]::before{background:#dceef9}
     .hero-result .help-toggle{border:0;background:transparent}.hero-result .help-toggle::before{background:rgba(255,255,255,.18);border-color:#dcebf5}
+    .draft-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:-7px 0 18px}.draft-actions button{border:1px solid #b8d5e9;border-radius:9px;background:#e9f4fc;color:#175b91;font-weight:700;padding:9px 12px}.draft-actions button:focus-visible{outline:3px solid #94c7ed;outline-offset:2px}.draft-actions span{font-size:13px;color:var(--muted)}
   </style>
 </head>
 <body>
@@ -140,6 +141,7 @@
   <div class="example-story hidden" id="example-story"><b>Как читать пример:</b> обычно сделку заключают 10 из 100 клиентов. Целевой эффект +10% означает 11 сделок из 100 в ЦГ, или +1 процентный пункт. Калькулятор ниже показывает, сколько клиентов нужно, чтобы уверенно заметить такую разницу.</div>
   <details class="learning-guide" id="learning-guide"><summary>Как выбрать показатель и прочитать результат · 2 минуты</summary><p><b>Сначала выберите главный вопрос.</b> Например: «Из всех клиентов пилота больше людей заключили сделку?» Запишите событие, знаменатель и срок наблюдения до запуска.</p><div class="funnel" role="img" aria-label="100 распределённых клиентов, затем 30 заявок, 18 одобрений и 10 сделок"><span>100 клиентов в пилоте</span><span>30 заявок</span><span>18 одобрений</span><span>10 сделок</span></div><p>Отклик в сделку здесь — 10 из 100. Доля одобрений среди подавших — 18 из 30; её знаменатель зависит от того, кто подал заявку, и она отвечает на другой вопрос.</p><ul><li><b>Перед пилотом:</b> определите основной показатель, минимально полезный эффект, защитные ограничения, сплит и дату завершения.</li><li><b>После пилота:</b> сравните эффект и доверительный интервал с нулём и минимально полезным эффектом. «Не значимо» не означает «эффекта нет».</li><li><b>Для решения:</b> проверьте качество распределения, полноту данных и защитные показатели. Быстрый отклик не заменяет сделки или NPV без отдельной проверки.</li></ul></details>
   <nav class="tabs" aria-label="Этап эксперимента"><button type="button" data-stage="plan" aria-pressed="true">До запуска · сколько клиентов нужно?</button><button type="button" data-stage="actual" aria-pressed="false">После пилота · что получилось?</button></nav>
+  <div class="draft-actions"><button type="button" id="save-draft">Сохранить черновик</button><button type="button" id="load-draft">Загрузить черновик</button><input type="file" id="draft-file" accept=".json,application/json" hidden><span id="draft-status" role="status" aria-live="polite">Черновик содержит введённые данные и сохраняется только в выбранный файл.</span></div>
   <div class="layout">
     <section class="card" aria-label="Параметры расчета">
       <h2 id="form-title">Параметры эксперимента</h2>
@@ -527,7 +529,7 @@
   window.addEventListener('scroll',closeHelp,{passive:true});window.addEventListener('resize',closeHelp);
   function setExampleOpen(open){$('example-story').classList.toggle('hidden',!open);$('load-example').textContent=open?'Свернуть пример':'Разобрать пример';$('load-example').setAttribute('aria-expanded',String(open))}
   function render(){closeHelp();setExampleOpen(false);document.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stage===state.stage)));document.querySelectorAll('[data-metric]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metric===state.metric)));$('plan-form').classList.toggle('hidden',state.stage!=='plan');$('actual-form').classList.toggle('hidden',state.stage!=='actual');$('form-title').textContent=state.stage==='plan'?'Параметры эксперимента':'Фактические данные';document.querySelectorAll('[data-for]').forEach(el=>el.classList.toggle('hidden',!el.dataset.for.split(' ').includes(state.metric)));$('cg-n-label').textContent=state.metric==='amount'?'Клиентов с событием в КГ':'Клиентов в КГ';$('tg-n-label').textContent=state.metric==='amount'?'Клиентов с событием в ЦГ':'Клиентов в ЦГ';$('cg-mean-label').textContent=state.metric==='user'?'Средняя сумма на всех клиентов КГ':'Средняя сумма у клиентов с событием';$('tg-mean-label').textContent=state.metric==='user'?'Средняя сумма на всех клиентов ЦГ':'Средняя сумма у клиентов с событием';$('metric-explainer').textContent=state.metric==='share'?'Отклик — доля клиентов с выбранным событием.':state.metric==='amount'?'Среднее среди клиентов с событием: одно значение на клиента. Клиенты без события не входят.':'Среднее на всех распределённых клиентов: одно значение на клиента, включая нули и убытки.';update()}
-  document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListener('input',update));
+  document.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type!=='file')el.addEventListener('input',update)});
   $('result-area').addEventListener('click',event=>{if(event.target.closest('[data-download-summary]'))downloadSummary();else if(event.target.closest('[data-jump-window]'))jumpToWindow()});
   function jumpToWindow(){$('metric-passport').open=true;$('metric-window').focus();$('metric-window').scrollIntoView({block:'center',behavior:'smooth'})}
   $('jump-window').addEventListener('click',jumpToWindow);
@@ -535,6 +537,48 @@
   const sharedMetricIds=['base-mean','base-sd','tg-sd-plan','cg-n','tg-n','cg-mean','tg-mean','cg-sd','tg-sd','min-useful'];
   const initialSharedValues=Object.fromEntries(sharedMetricIds.map(id=>[id,$(id).value]));
   const metricDrafts={};
+  const draftFields=()=>[...document.querySelectorAll('input,select,textarea')].filter(el=>el.id&&el.type!=='file');
+  function downloadDraft(){
+    const fields=Object.fromEntries(draftFields().map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]));
+    const modeDrafts={...metricDrafts,[state.metric]:Object.fromEntries(sharedMetricIds.map(id=>[id,$(id).value]))};
+    const data={format:'experiment-calculator-draft',version:1,stage:state.stage,metric:state.metric,fields,modeDrafts};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='chernovik-eksperimenta.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    $('draft-status').textContent='Черновик подготовлен для сохранения на этом компьютере.';
+  }
+  function validateDraft(data){
+    if(!data||data.format!=='experiment-calculator-draft'||data.version!==1||!['plan','actual'].includes(data.stage)||!['share','amount','user'].includes(data.metric)||!data.fields||typeof data.fields!=='object'||Array.isArray(data.fields)||!data.modeDrafts||typeof data.modeDrafts!=='object'||Array.isArray(data.modeDrafts))throw Error('format');
+    const fields=Object.create(null);
+    for(const el of draftFields()){
+      const value=data.fields[el.id];
+      if(el.type==='checkbox'){if(typeof value!=='boolean')throw Error('field')}
+      else if(typeof value!=='string'||value.length>Math.min(500,el.maxLength>0?el.maxLength:500)||el.tagName==='SELECT'&&![...el.options].some(option=>option.value===value))throw Error('field');
+      fields[el.id]=value;
+    }
+    const modeDrafts=Object.create(null);
+    for(const mode of Object.keys(data.modeDrafts)){
+      if(!['share','amount','user'].includes(mode))throw Error('mode');
+      const values=data.modeDrafts[mode];if(!values||typeof values!=='object'||Array.isArray(values))throw Error('mode');
+      modeDrafts[mode]=Object.create(null);
+      for(const id of sharedMetricIds){if(typeof values[id]!=='string'||values[id].length>500)throw Error('mode');modeDrafts[mode][id]=values[id]}
+    }
+    return {stage:data.stage,metric:data.metric,fields,modeDrafts};
+  }
+  $('save-draft').addEventListener('click',downloadDraft);
+  $('load-draft').addEventListener('click',()=>$('draft-file').click());
+  $('draft-file').addEventListener('change',async()=>{
+    const file=$('draft-file').files?.[0];if(!file)return;
+    try{
+      if(file.size>65536)throw Error('size');
+      const draft=validateDraft(JSON.parse(await file.text()));
+      for(const el of draftFields()){if(el.type==='checkbox')el.checked=draft.fields[el.id];else el.value=draft.fields[el.id]}
+      for(const mode of ['share','amount','user']){delete metricDrafts[mode];if(draft.modeDrafts[mode])metricDrafts[mode]=draft.modeDrafts[mode]}
+      $('precheck-own-data').checked=false;
+      state.stage=draft.stage;state.metric=draft.metric;render();
+      $('draft-status').textContent='Черновик загружен. Сверьте фактические числа перед итоговым выводом.';
+    }catch(e){$('draft-status').textContent='Не удалось загрузить черновик: выберите JSON-файл, сохранённый этим калькулятором (до 64 КБ).'}
+    finally{$('draft-file').value=''}
+  });
   document.querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>{state.stage=b.dataset.stage;render()}));
   document.querySelectorAll('[data-metric]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.metric===state.metric)return;metricDrafts[state.metric]=Object.fromEntries(sharedMetricIds.map(id=>[id,$(id).value]));state.metric=b.dataset.metric;const draft=metricDrafts[state.metric]||initialSharedValues;sharedMetricIds.forEach(id=>{$(id).value=draft[id]});render()}));
   $('load-example').addEventListener('click',()=>setExampleOpen($('example-story').classList.contains('hidden')));

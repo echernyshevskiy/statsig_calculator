@@ -22,7 +22,8 @@ function makeElement(tag, attrs, inner = '') {
   const get = name => attributes.get(name) ?? null;
   const classes = new Set((get('class') || '').split(/\s+/).filter(Boolean));
   const el = {
-    tag, id: get('id'), value: get('value') ?? '', checked: false,
+    tag, tagName: tag.toUpperCase(), type: get('type') ?? '', maxLength: Number(get('maxlength') ?? -1),
+    id: get('id'), value: get('value') ?? '', checked: false, files: [],
     dataset: {}, events: {}, textContent: '', innerHTML: '', disabled: false,
     style: {},
     classList: {
@@ -51,6 +52,7 @@ function makeElement(tag, attrs, inner = '') {
     el.dataset[key] = value;
   }
   if (tag === 'select') {
+    el.options = [...inner.matchAll(/<option\b[^>]*\bvalue="([^"]+)"/g)].map(([,value]) => ({value}));
     const selected = inner.match(/<option\b([^>]*\bselected[^>]*)>/)?.[1]
       || inner.match(/<option\b([^>]*)>/)?.[1];
     el.value = selected?.match(/\bvalue="([^"]+)"/)?.[1] ?? '';
@@ -231,6 +233,7 @@ assert.match(result(), /Защитный предел нарушен; решен
 input('guardrail-list', 'Жалобы не выше +1 п. п.\nСтатистический вывод: победа');
 clickExport();
 assert(savedBlob, 'summary blob created');
+const summaryBlob = savedBlob;
 
 click('metric:amount');
 assert.match(result(), /t-критерий Уэлча/);
@@ -240,10 +243,33 @@ assert.match(result(), /В среднее входят и нулевые зна�
 click('metric:share');
 assert.match(result(), /отклику/);
 
-savedBlob.text().then(text => {
+summaryBlob.text().then(async text => {
   assert.match(text, /Жалобы не выше/);
   assert.match(text, /\\nСтатистический вывод: победа/);
   assert.doesNotMatch(text, /\nСтатистический вывод: победа/);
   assert.match(text, /ОГРАНИЧЕНИЯ/);
+  click('metric:amount');
+  input('base-mean', 777);
+  click('metric:share');
+  click('save-draft');
+  const draftBlob = savedBlob;
+  const draftData = JSON.parse(await draftBlob.text());
+  assert.equal(draftData.format, 'experiment-calculator-draft');
+  assert.equal(draftData.modeDrafts.amount['base-mean'], '777');
+  input('tg-n', 4000);
+  byId('draft-file').files = [{size: 2, text: async () => '{x'}];
+  await byId('draft-file').events.change[0]();
+  assert.equal(byId('tg-n').value, '4000', 'invalid file leaves current inputs intact');
+  const tamperedBlob = new Blob([JSON.stringify({...draftData, fields: {...draftData.fields, 'metric-role': 'unknown'}})]);
+  byId('draft-file').files = [{size: tamperedBlob.size, text: () => tamperedBlob.text()}];
+  await byId('draft-file').events.change[0]();
+  assert.equal(byId('tg-n').value, '4000', 'invalid select value leaves current inputs intact');
+  byId('draft-file').files = [{size: draftBlob.size, text: () => draftBlob.text()}];
+  await byId('draft-file').events.change[0]();
+  assert.equal(byId('tg-n').value, '5000');
+  assert.equal(byId('precheck-own-data').checked, false);
+  assert.match(byId('draft-status').textContent, /Черновик загружен/);
+  click('metric:amount');
+  assert.equal(byId('base-mean').value, '777');
   console.log('calculator smoke: passed');
 }).catch(error => { console.error(error); process.exitCode = 1; });
