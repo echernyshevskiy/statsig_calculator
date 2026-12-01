@@ -182,6 +182,10 @@ assert.match(result(), /Сколько клиентов нужно/);
 click('stage:actual');
 assert.match(result(), /От результата к решению/);
 assert.match(result(), /Демонстрационные числа/);
+assert.match(result(), /Демонстрационные данные · вывод предварительный/);
+assert(result().indexOf('Демонстрационные данные · вывод предварительный') < result().indexOf('class="hero-number"'));
+assert.match(result(), /data-jump-significance/);
+assert.match(result(), /id="significance-results" tabindex="-1"/);
 for (const [group, responses] of [['cg-n', 'cg-success'], ['tg-n', 'tg-success']]) {
   byId(group).focus();
   for (const partial of [1, 10, 100, 1000]) {
@@ -217,8 +221,10 @@ check('precheck-assignment');
 check('precheck-window');
 input('metric-window', '');
 assert.match(result(), /Предварительно/);
+assert.match(result(), /Предварительно · проверьте условия и метод/);
 input('metric-window', '14 дней после распределения');
 input('tg-success', 650);
+assert.match(result(), /При отмеченных условиях · значимое улучшение/);
 input('min-useful', 1);
 assert.match(result(), /эффект превышает введённый минимально полезный уровень/);
 assert.match(result(), /минимально полезный эффект от 1,00 п\. п\./);
