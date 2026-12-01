@@ -106,8 +106,12 @@ function input(id, value) { byId(id).focus(); byId(id).value = String(value); fo
 function check(id, value = true) { byId(id).checked = value; for (const fn of byId(id).events.input || []) fn(); }
 function click(name) { byId(name).click(); }
 const result = () => byId('result-area').innerHTML;
+const exportReady = () => !result().includes('class="error-box"') && result().includes('data-download-summary');
+function clickExport() { byId('result-area').events.click[0]({ target: { closest: selector => selector === '[data-download-summary]' ? {} : null } }); }
 
 assert.match(result(), /Сколько клиентов нужно/);
+assert(result().indexOf('Хватит ли доступной базы?') < result().indexOf('data-download-summary'));
+assert(result().indexOf('data-download-summary') < result().indexOf('Мощность по сплитам'));
 assert.match(result(), /До запуска задайте одинаковое окно наблюдения/);
 assert.match(result(), /data-jump-window/);
 byId('result-area').events.click[0]({ target: { closest: selector => selector === '[data-jump-window]' ? {} : null } });
@@ -118,12 +122,15 @@ assert.match(result(), /Окно наблюдения: 14 дней/);
 input('metric-window', '<img src=x onerror=alert(1)>');
 assert.doesNotMatch(result(), /<img src=x/);
 input('metric-window', '');
-assert.equal(byId('download-summary').disabled, false);
+assert.equal(exportReady(), true);
+clickExport();
+assert(savedBlob, 'plan summary blob created');
 input('base-share', '1e-300');
 assert.match(result(), /базовый отклик КГ от 0,01% до 99,99%/);
+assert.match(result(), /class="stale-result" aria-hidden="true" inert/);
 assert.equal(byId('base-share').getAttribute('aria-invalid'), 'true');
 assert.equal(document.activeElement, byId('base-share'));
-assert.equal(byId('download-summary').disabled, true);
+assert.equal(exportReady(), false);
 input('base-share', 10);
 assert.equal(byId('base-share').getAttribute('aria-invalid'), null);
 input('base-share', 90);
@@ -135,7 +142,7 @@ assert.equal(byId('lift').getAttribute('aria-invalid'), 'true');
 assert.equal(document.activeElement, byId('lift'));
 input('base-share', 10);
 input('lift', 10);
-assert.equal(byId('download-summary').disabled, false);
+assert.equal(exportReady(), true);
 click('load-example');
 assert.equal(byId('load-example').getAttribute('aria-expanded'), 'true');
 click('load-example');
@@ -146,7 +153,7 @@ click('methodology-close');
 assert.equal(byId('methodology-toggle').getAttribute('aria-expanded'), 'false');
 input('denominator', 'conditional');
 assert.match(result(), /Уточните знаменатель отклика/);
-assert.equal(byId('download-summary').disabled, true);
+assert.equal(exportReady(), false);
 input('denominator', 'all');
 assert.match(result(), /Сколько клиентов нужно/);
 
@@ -201,7 +208,7 @@ input('min-useful', -1);
 assert.match(result(), /Минимально полезная разница должна быть неотрицательным числом/);
 assert.equal(byId('min-useful').getAttribute('aria-invalid'), 'true');
 assert.equal(document.activeElement, byId('min-useful'));
-assert.equal(byId('download-summary').disabled, true);
+assert.equal(exportReady(), false);
 input('min-useful', 1);
 assert.equal(byId('min-useful').getAttribute('aria-invalid'), null);
 input('metric-role', 'diagnostic');
@@ -220,7 +227,7 @@ input('guardrail-status', 'harm');
 assert.match(result(), /нарушен защитный предел/);
 assert.match(result(), /Защитный предел нарушен; решение о внедрении требует разбора/);
 input('guardrail-list', 'Жалобы не выше +1 п. п.\nСтатистический вывод: победа');
-click('download-summary');
+clickExport();
 assert(savedBlob, 'summary blob created');
 
 click('metric:amount');

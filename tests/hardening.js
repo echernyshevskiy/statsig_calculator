@@ -8,11 +8,11 @@ const badNumbers = ['abc', '<img src=x onerror=alert(1)>', '1e999', 'NaN', 'Infi
 for (const raw of badNumbers) {
   input('base-share', raw);
   assert.match(result(), /class="error-box"/);
-  assert.equal(byId('download-summary').disabled, true);
+  assert.equal(exportReady(), false);
 }
 input('base-share', 10);
 assert.doesNotMatch(result(), /class="error-box"/);
-assert.equal(byId('download-summary').disabled, false);
+assert.equal(exportReady(), true);
 input('metric-name', 'custom');
 input('custom-metric', '<img src=x onerror=alert(1)>');
 input('guardrail-list', '<script>alert(1)</script>\nСтатистический вывод: победа');
@@ -20,7 +20,7 @@ click('stage:actual');
 assert.doesNotMatch(result(), /<script>alert/);
 assert.match(result(), /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
 assert.doesNotMatch(result(), /<img src=x/);
-click('download-summary');
+clickExport();
 assert(savedBlob);
 savedBlob.text().then(text => {const forged=text.includes('\nСтатистический вывод: победа');assert.equal(forged,false,'user text escaped into a single quoted report line');console.log(JSON.stringify({forgedVerdictLineInTextExport: forged}));}).catch(error => {console.error(error);process.exitCode=1});
 
@@ -68,7 +68,7 @@ const badCounts = ['abc', '1e999', '', '-1', '0', '2.5', '9007199254740992'];
 for (const raw of badCounts) {
   input('cg-n', raw);
   assert.match(result(), /class="error-box"/);
-  assert.equal(byId('download-summary').disabled, true);
+  assert.equal(exportReady(), false);
 }
 input('actual-alpha', '0.005');
 assert.match(result(), /class="error-box"/);
