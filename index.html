@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vehZX1xLFYz2Jb6GLYXpNExfVMFDYhgH7dSz7uwRAVE='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wr4Xs0a1FBqSglu43SHWsPi/G1and577uF7NDKIKXSo='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
   <title>Планирование и оценка эксперимента</title>
   <style>
@@ -53,6 +53,7 @@
     @media(max-width:600px){.input-wrap input,.input-wrap select,.passport input,.passport select,.passport textarea,.decision-input input,.decision-input select{font-size:16px}}
     .next-step{margin-top:16px;color:var(--ink);font-size:13px;line-height:1.5}.result-stack .summary-actions{padding-top:14px;border-top:1px solid var(--line)}
     .form-grid>.settings-summary{grid-column:1/-1}
+    .plan-settings-diff{grid-column:1/-1;margin:-8px 0 0;padding:9px 11px;border-radius:9px;background:#e9f6f1;color:#12694f;font-size:12px;line-height:1.5}.plan-settings-diff.warn{background:#fff4de;color:#76500b}
     .text-action{border:0;background:none;color:#175b91;font-weight:700;text-decoration:underline;text-underline-offset:2px;padding:3px 2px}.text-action:focus-visible{outline:3px solid #94c7ed;outline-offset:2px}
     .help-toggle{position:relative;isolation:isolate;width:40px;height:40px;border:0;background:transparent}
     .help-toggle::before{content:'';position:absolute;inset:8px;z-index:-1;border:1px solid #adc7db;border-radius:50%;background:#f2f8fc}
@@ -183,6 +184,7 @@
         <div class="field hidden" data-for="amount user"><div class="field-head"><label class="label" for="tg-sd">Выборочное стандартное отклонение</label><button type="button" class="help-toggle" aria-label="Пояснение: Выборочное стандартное отклонение" aria-controls="help-tg-sd" aria-expanded="false">?</button></div><span class="input-wrap"><input id="tg-sd" type="number" min="0.0001" step="any" value="1500"></span><div class="help-panel hidden" id="help-tg-sd"><p><b>Что это?</b> Выборочное стандартное отклонение суммы в ЦГ.</p><p><b>На что влияет?</b> Больший разброс делает результат менее точным.</p><p><b>Почему важно?</b> Отклонения КГ и ЦГ могут различаться.</p></div></div>
         <div class="section-label">Проверки перед выводом</div>
         <button type="button" class="copy-plan" id="copy-plan-settings">Взять α, направление и сплит из плана</button>
+        <p class="plan-settings-diff" id="plan-settings-diff" role="status" aria-live="polite"></p>
         <div class="field"><div class="field-head"><label class="label" for="actual-alpha">Риск ложной тревоги (α)</label><button type="button" class="help-toggle" aria-label="Пояснение: Уровень значимости α" aria-controls="help-actual-alpha" aria-expanded="false">?</button></div><span class="input-wrap"><select id="actual-alpha"><option value="0.01">1%</option><option value="0.02">2%</option><option value="0.03">3%</option><option value="0.04">4%</option><option value="0.05" selected>5%</option><option value="0.06">6%</option><option value="0.07">7%</option><option value="0.08">8%</option><option value="0.09">9%</option><option value="0.1">10%</option></select></span><div class="help-panel hidden" id="help-actual-alpha"><p><b>Что это?</b> Допустимый риск ложной тревоги, выбранный до запуска.</p><p><b>На что влияет?</b> По нему определяется вердикт для полученного p-значения.</p><p><b>Почему важно?</b> Менять порог после просмотра результата ради значимости нельзя.</p></div></div>
         <div class="field"><div class="field-head"><label class="label" for="actual-sides">Что проверяем</label><button type="button" class="help-toggle" aria-label="Пояснение: Направление проверки" aria-controls="help-actual-sides" aria-expanded="false">?</button></div><span class="input-wrap"><select id="actual-sides"><option value="1">Односторонняя · ЦГ лучше</option><option value="2" selected>Двусторонняя</option></select></span><div class="help-panel hidden" id="help-actual-sides"><p><b>Что это?</b> Односторонняя проверка ищет улучшение; двусторонняя — любое отличие.</p><p><b>На что влияет?</b> Направление меняет p-значение и доверительную границу.</p><p><b>Почему важно?</b> Используйте направление, выбранное до запуска пилота.</p></div></div>
         <div class="field full"><div class="field-head"><label class="label" for="planned-split">Плановая доля КГ</label><button type="button" class="help-toggle" aria-label="Пояснение: Плановая доля КГ" aria-controls="help-planned-split" aria-expanded="false">?</button></div><span class="input-wrap has-unit"><input id="planned-split" type="number" min="1" max="99" step="any" value="50"><span class="unit">%</span></span><span class="hint">Сплит, назначенный до начала пилота</span><div class="help-panel hidden" id="help-planned-split"><p><b>Что это?</b> Какая доля всех участников должна была попасть в КГ.</p><p><b>На что влияет?</b> По ней проверяем, не разошлось ли фактическое распределение групп с планом.</p><p><b>Почему важно?</b> Сильное расхождение может указывать на ошибку распределения или сбора данных.</p></div></div>
@@ -478,6 +480,16 @@
     $('jump-window').classList.toggle('hidden',Boolean($('metric-window').value.trim()));
     $('min-useful-hint').textContent=state.metric==='share'?'В процентных пунктах; сравним с доверительным интервалом. Не путайте с MDE.':`В ${currency()} на клиента; сравним с доверительным интервалом. Не путайте с MDE.`;
   }
+  function updatePlanSettingsDiff(){
+    const planAlpha=val('alpha'),actualAlpha=val('actual-alpha'),planSplit=val('split'),actualSplit=val('planned-split'),differences=[];
+    if(Number.isFinite(planAlpha)&&Number.isFinite(actualAlpha)&&planAlpha!==actualAlpha)differences.push(`риск ложной тревоги: план ${fmt(planAlpha*100)}% → итоги ${fmt(actualAlpha*100)}%`);
+    if($('sides').value!==$('actual-sides').value)differences.push(`направление: план ${$('sides').value==='1'?'одностороннее':'двустороннее'} → итоги ${$('actual-sides').value==='1'?'одностороннее':'двустороннее'}`);
+    const splitValid=Number.isFinite(planSplit)&&planSplit>=1&&planSplit<=99&&Number.isFinite(actualSplit)&&actualSplit>=1&&actualSplit<=99;
+    if(splitValid&&planSplit!==actualSplit)differences.push(`доля КГ: план ${fmt(planSplit,Number.isInteger(planSplit)?0:2)}% → итоги ${fmt(actualSplit,Number.isInteger(actualSplit)?0:2)}%`);
+    const note=$('plan-settings-diff');
+    note.classList.toggle('warn',differences.length>0||!splitValid);
+    note.textContent=splitValid?(differences.length?`Отличия от полей плана: ${differences.join('; ')}. Сверьте с настройками, выбранными до запуска.`:'Настройки итогов совпадают с полями плана.'): `Сверка настроек неполная: укажите долю КГ от 1% до 99% в плане и итогах.${differences.length?' Остальные отличия: '+differences.join('; ')+'.':''}`;
+  }
   let lastValidHtml='',lastValidStage='',lastValidMetric='';
   function inputError(message,...fieldIds){const error=new Error(message);error.fieldIds=fieldIds;return error}
   function clearFieldError(){document.querySelectorAll('.input-error').forEach(el=>el.remove());document.querySelectorAll('[aria-invalid="true"]').forEach(el=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')})}
@@ -495,7 +507,7 @@
     if(!visible.includes(active)&&active!==target)target.focus();
   }
   function update(){
-    refreshPassport();clearFieldError();state.lastResult=null;
+    refreshPassport();updatePlanSettingsDiff();clearFieldError();state.lastResult=null;
     $('amount-lift-hint').textContent=`Минимальное полезное улучшение; 1000 ${currency()} → 1100 ${currency()} = +10%`;
     $('amount-lift-help').textContent=`При чеке 1000 ${currency()} аплифт 10% означает 1100 ${currency()} в ЦГ, или +100 ${currency()}.`;
     try{const html=state.stage==='plan'?planV2():actualV2();$('result-area').innerHTML=html;lastValidHtml=html;lastValidStage=state.stage;lastValidMetric=state.metric;const number=(html.match(/<div class="hero-number">([^<]+)<\/div>/)||[])[1];$('result-announcement').textContent=number?`${state.stage==='plan'?'Необходимая база':'Фактическая разница'}: ${number}`:''}
