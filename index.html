@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wr4Xs0a1FBqSglu43SHWsPi/G1and577uF7NDKIKXSo='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lZGNKjgOwaaV+jlBsQOlqbfrNxVdn19Ouq4TmNjVb0U='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
   <title>Планирование и оценка эксперимента</title>
   <style>
@@ -54,6 +54,7 @@
     .next-step{margin-top:16px;color:var(--ink);font-size:13px;line-height:1.5}.result-stack .summary-actions{padding-top:14px;border-top:1px solid var(--line)}
     .form-grid>.settings-summary{grid-column:1/-1}
     .plan-settings-diff{grid-column:1/-1;margin:-8px 0 0;padding:9px 11px;border-radius:9px;background:#e9f6f1;color:#12694f;font-size:12px;line-height:1.5}.plan-settings-diff.warn{background:#fff4de;color:#76500b}
+    .precheck-reset-note{grid-column:1/-1;margin:-10px 0 0;color:#76500b;font-size:12px;line-height:1.5}
     .text-action{border:0;background:none;color:#175b91;font-weight:700;text-decoration:underline;text-underline-offset:2px;padding:3px 2px}.text-action:focus-visible{outline:3px solid #94c7ed;outline-offset:2px}
     .help-toggle{position:relative;isolation:isolate;width:40px;height:40px;border:0;background:transparent}
     .help-toggle::before{content:'';position:absolute;inset:8px;z-index:-1;border:1px solid #adc7db;border-radius:50%;background:#f2f8fc}
@@ -191,6 +192,7 @@
         <label class="check-field" for="precheck-own-data"><input id="precheck-own-data" type="checkbox"><span>Я заменил или сверил все демонстрационные числа с фактическими данными пилота</span></label>
         <button type="button" class="window-jump" id="jump-window">Указать окно наблюдения в «Паспорте показателя» →</button>
         <label class="check-field" for="precheck-metric"><input id="precheck-metric" type="checkbox"><span>Показатель, направление проверки и уровень значимости были выбраны до запуска</span></label>
+        <p class="precheck-reset-note hidden" id="precheck-metric-reset" role="status" aria-live="polite">Показатель или настройка проверки изменились. Подтвердите ещё раз, что текущий вариант был выбран до запуска.</p>
         <label class="check-field" for="precheck-finish"><input id="precheck-finish" type="checkbox"><span>Пилот дошёл до заранее выбранной даты или объёма</span></label>
         <label class="check-field" for="precheck-assignment"><input id="precheck-assignment" type="checkbox"><span>Назначение группы было стабильным; один клиент не попал в обе группы</span></label>
         <label class="check-field" for="precheck-window"><input id="precheck-window" type="checkbox"><span>Окно наблюдения и сбор данных сопоставимы в КГ и ЦГ</span></label>
@@ -546,12 +548,14 @@
   window.addEventListener('scroll',closeHelp,{passive:true});window.addEventListener('resize',closeHelp);
   function setExampleOpen(open){$('example-story').classList.toggle('hidden',!open);$('load-example').textContent=open?'Свернуть пример':'Разобрать пример';$('load-example').setAttribute('aria-expanded',String(open))}
   function render(){closeHelp();setExampleOpen(false);document.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stage===state.stage)));document.querySelectorAll('[data-metric]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metric===state.metric)));$('plan-form').classList.toggle('hidden',state.stage!=='plan');$('actual-form').classList.toggle('hidden',state.stage!=='actual');$('form-title').textContent=state.stage==='plan'?'Параметры эксперимента':'Фактические данные';document.querySelectorAll('[data-for]').forEach(el=>el.classList.toggle('hidden',!el.dataset.for.split(' ').includes(state.metric)));$('cg-n-label').textContent=state.metric==='amount'?'Клиентов с событием в КГ':'Клиентов в КГ';$('tg-n-label').textContent=state.metric==='amount'?'Клиентов с событием в ЦГ':'Клиентов в ЦГ';$('cg-mean-label').textContent=state.metric==='user'?'Средняя сумма на всех клиентов КГ':'Средняя сумма у клиентов с событием';$('tg-mean-label').textContent=state.metric==='user'?'Средняя сумма на всех клиентов ЦГ':'Средняя сумма у клиентов с событием';$('metric-explainer').textContent=state.metric==='share'?'Отклик — доля клиентов с выбранным событием.':state.metric==='amount'?'Среднее среди клиентов с событием: одно значение на клиента. Клиенты без события не входят.':'Среднее на всех распределённых клиентов: одно значение на клиента, включая нули и убытки.';update()}
-  document.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type!=='file')el.addEventListener('input',update)});
+  const metricPrecheckInputs=new Set(['metric-name','custom-metric','metric-role','denominator','actual-alpha','actual-sides']);
+  function invalidateMetricPrecheck(){if(!$('precheck-metric').checked)return;$('precheck-metric').checked=false;$('precheck-metric-reset').classList.remove('hidden')}
+  document.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type!=='file')el.addEventListener('input',()=>{if(metricPrecheckInputs.has(el.id))invalidateMetricPrecheck();else if(el.id==='precheck-metric')$('precheck-metric-reset').classList.add('hidden');update()})});
   $('result-area').addEventListener('click',event=>{if(event.target.closest('[data-download-summary]'))downloadSummary();else if(event.target.closest('[data-jump-window]'))jumpToWindow();else if(event.target.closest('[data-jump-significance]')){const target=$('significance-results');target.focus();target.scrollIntoView({block:'center',behavior:'smooth'})}});
   function jumpToWindow(){$('metric-passport').open=true;$('metric-window').focus();$('metric-window').scrollIntoView({block:'center',behavior:'smooth'})}
   $('jump-window').addEventListener('click',jumpToWindow);
   $('edit-metric-name').addEventListener('click',()=>{$('metric-passport').open=true;$('metric-name').focus();$('metric-name').scrollIntoView({block:'center',behavior:'smooth'})});
-  $('copy-plan-settings').addEventListener('click',()=>{$('actual-alpha').value=$('alpha').value;$('actual-sides').value=$('sides').value;$('planned-split').value=$('split').value;update()});
+  $('copy-plan-settings').addEventListener('click',()=>{if($('actual-alpha').value!==$('alpha').value||$('actual-sides').value!==$('sides').value)invalidateMetricPrecheck();$('actual-alpha').value=$('alpha').value;$('actual-sides').value=$('sides').value;$('planned-split').value=$('split').value;update()});
   const sharedMetricIds=['base-mean','base-sd','tg-sd-plan','cg-n','tg-n','cg-mean','tg-mean','cg-sd','tg-sd','min-useful'];
   const initialSharedValues=Object.fromEntries(sharedMetricIds.map(id=>[id,$(id).value]));
   const metricDrafts={};
@@ -598,7 +602,7 @@
     finally{$('draft-file').value=''}
   });
   document.querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>{state.stage=b.dataset.stage;render()}));
-  document.querySelectorAll('[data-metric]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.metric===state.metric)return;metricDrafts[state.metric]=Object.fromEntries(sharedMetricIds.map(id=>[id,$(id).value]));state.metric=b.dataset.metric;const draft=metricDrafts[state.metric]||initialSharedValues;sharedMetricIds.forEach(id=>{$(id).value=draft[id]});render()}));
+  document.querySelectorAll('[data-metric]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.metric===state.metric)return;invalidateMetricPrecheck();metricDrafts[state.metric]=Object.fromEntries(sharedMetricIds.map(id=>[id,$(id).value]));state.metric=b.dataset.metric;const draft=metricDrafts[state.metric]||initialSharedValues;sharedMetricIds.forEach(id=>{$(id).value=draft[id]});render()}));
   $('load-example').addEventListener('click',()=>setExampleOpen($('example-story').classList.contains('hidden')));
   function setMethodologyOpen(open){const panel=$('methodology-panel'),wasOpen=!panel.classList.contains('hidden');panel.classList.toggle('hidden',!open);$('methodology-toggle').setAttribute('aria-expanded',String(open));if(open)panel.focus?.();else if(wasOpen)$('methodology-toggle').focus?.()}
   $('methodology-toggle').addEventListener('click',()=>setMethodologyOpen($('methodology-panel').classList.contains('hidden')));
