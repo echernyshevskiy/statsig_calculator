@@ -9,6 +9,12 @@ assert.doesNotMatch(html, /<details class="passport" id="metric-passport"[^>]*\b
 assert.match(html, /<p class="passport-note" id="passport-note"><\/p><\/details>/);
 const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 const markup = html.slice(0, html.indexOf('<script>'));
+const actualMarkup = markup.slice(markup.indexOf('<div id="actual-form"'));
+for (const fieldId of ['cg-n', 'cg-success', 'tg-n', 'tg-success']) {
+  assert(actualMarkup.indexOf(`id="${fieldId}"`) < actualMarkup.indexOf('id="actual-alpha"'), `${fieldId} appears before result checks`);
+}
+assert(actualMarkup.indexOf('id="allocated-cg"') < actualMarkup.indexOf('id="cg-n"'));
+assert(actualMarkup.indexOf('id="allocated-tg"') < actualMarkup.indexOf('id="tg-n"'));
 assert(script, 'inline script exists');
 const scriptHash = crypto.createHash('sha256').update(script.replace(/\r\n?/g, '\n'), 'utf8').digest('base64');
 assert(html.includes(`script-src 'sha256-${scriptHash}'`), 'CSP hash matches the inline script');
