@@ -8,7 +8,7 @@ assert.match(html, /<details class="passport" id="metric-passport"><summary>/);
 assert.doesNotMatch(html, /<details class="passport" id="metric-passport"[^>]*\bopen\b/);
 assert.match(html, /<details class="getting-started" id="getting-started"><summary>Нужна помощь\?/);
 assert.doesNotMatch(html, /<details class="getting-started" id="getting-started"[^>]*\bopen\b/);
-assert.match(html, /<details class="draft-panel"><summary>Черновик · сохранить или загрузить<\/summary>/);
+assert.match(html, /<details class="draft-panel"><summary>Черновик · сохранить или загрузить<span id="draft-dirty"/);
 assert.match(html, /<p class="passport-note" id="passport-note"><\/p><\/details>/);
 const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 const markup = html.slice(0, html.indexOf('<script>'));
@@ -121,8 +121,10 @@ const exportReady = () => !result().includes('class="error-box"') && result().in
 function clickExport() { byId('result-area').events.click[0]({ target: { closest: selector => selector === '[data-download-summary]' ? {} : null } }); }
 
 assert.match(result(), /Сколько клиентов нужно/);
+assert.equal(byId('draft-dirty').classList.contains('hidden'), true);
 assert.equal(byId('current-metric-name').textContent, 'Сделка');
 input('metric-name', 'Заявка');
+assert.equal(byId('draft-dirty').classList.contains('hidden'), false);
 assert.equal(byId('current-metric-name').textContent, 'Заявка');
 assert.match(result(), /Показатель: Заявка/);
 assert.match(result(), /summary-note-plan">Показатель: Заявка/);
@@ -349,11 +351,13 @@ summaryBlob.text().then(async text => {
   input('base-mean', 777);
   click('metric:share');
   click('save-draft');
+  assert.equal(byId('draft-dirty').classList.contains('hidden'), true);
   const draftBlob = savedBlob;
   const draftData = JSON.parse(await draftBlob.text());
   assert.equal(draftData.format, 'experiment-calculator-draft');
   assert.equal(draftData.modeDrafts.amount['base-mean'], '777');
   input('tg-n', 4000);
+  assert.equal(byId('draft-dirty').classList.contains('hidden'), false);
   byId('draft-file').files = [{size: 2, text: async () => '{x'}];
   await byId('draft-file').events.change[0]();
   assert.equal(byId('tg-n').value, '4000', 'invalid file leaves current inputs intact');
@@ -365,6 +369,7 @@ summaryBlob.text().then(async text => {
   await byId('draft-file').events.change[0]();
   assert.equal(byId('tg-n').value, '5000');
   assert.equal(byId('precheck-own-data').checked, false);
+  assert.equal(byId('draft-dirty').classList.contains('hidden'), draftData.fields['precheck-own-data'] !== true);
   assert.match(byId('draft-status').textContent, /Черновик загружен/);
   click('metric:amount');
   assert.equal(byId('base-mean').value, '777');

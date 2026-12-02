@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PhIEB83cqm2pMOWA+pQhffq4U0e4e2j+8z+lfcpy/RU='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UaTkCS4s8hOLJwxlwx7fqf/1lLnro6q8kQOjY8fDNew='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
   <title>Планирование и оценка эксперимента</title>
   <style>
@@ -64,7 +64,7 @@
     .hero-result .help-toggle{border:0;background:transparent}.hero-result .help-toggle::before{background:rgba(255,255,255,.18);border-color:#dcebf5}
     .stage-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;margin:0 0 18px}.stage-toolbar .tabs,.stage-toolbar .draft-actions{margin:0}.draft-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.draft-actions button{border:1px solid #b8d5e9;border-radius:9px;background:#e9f4fc;color:#175b91;font-weight:700;padding:9px 12px}.draft-actions button:focus-visible{outline:3px solid #94c7ed;outline-offset:2px}.draft-actions span{font-size:12px;color:var(--muted)}
     .getting-started{margin:0 0 14px;border:1px solid #bdd8e9;border-radius:10px;background:#f7fbfe;padding:9px 13px}.getting-started>summary{cursor:pointer;color:#175b91;font-size:13px;font-weight:700}.getting-started[open]>summary{margin-bottom:14px}.getting-started .learning-guide{margin:10px 0 0}.getting-started .quick-start{margin-bottom:10px}
-    .draft-panel>summary{cursor:pointer;list-style:none;border:1px solid #b8d5e9;border-radius:9px;background:#e9f4fc;color:#175b91;font-size:12px;font-weight:700;padding:9px 12px}.draft-panel>summary::-webkit-details-marker{display:none}.draft-panel>summary:focus-visible,.getting-started>summary:focus-visible{outline:3px solid #94c7ed;outline-offset:2px}.draft-panel[open]{flex-basis:100%}.draft-panel .draft-actions{margin-top:9px}
+    .draft-panel>summary{cursor:pointer;list-style:none;border:1px solid #b8d5e9;border-radius:9px;background:#e9f4fc;color:#175b91;font-size:12px;font-weight:700;padding:9px 12px}.draft-panel>summary::-webkit-details-marker{display:none}.draft-panel>summary:focus-visible,.getting-started>summary:focus-visible{outline:3px solid #94c7ed;outline-offset:2px}.draft-panel[open]{flex-basis:100%}.draft-panel .draft-actions{margin-top:9px}.draft-dirty{color:#76500b}
     .metric-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.metric-tabs button{min-width:0;min-height:48px;padding:7px 5px;line-height:1.2}
     @media(max-width:850px){.stage-toolbar{align-items:flex-start}}
   </style>
@@ -152,7 +152,7 @@
   <details class="learning-guide" id="learning-guide"><summary>Как выбрать показатель и прочитать результат · 2 минуты</summary><p><b>Сначала выберите главный вопрос.</b> Например: «Из всех клиентов пилота больше людей заключили сделку?» Запишите событие, знаменатель и срок наблюдения до запуска.</p><div class="funnel" role="img" aria-label="100 распределённых клиентов, затем 30 заявок, 18 одобрений и 10 сделок"><span>100 клиентов в пилоте</span><span>30 заявок</span><span>18 одобрений</span><span>10 сделок</span></div><p>Отклик в сделку здесь — 10 из 100. Доля одобрений среди подавших — 18 из 30; её знаменатель зависит от того, кто подал заявку, и она отвечает на другой вопрос.</p><ul><li><b>Перед пилотом:</b> определите основной показатель, минимально полезный эффект, защитные ограничения, сплит и дату завершения.</li><li><b>После пилота:</b> сравните эффект и доверительный интервал с нулём и минимально полезным эффектом. «Не значимо» не означает «эффекта нет».</li><li><b>Для решения:</b> проверьте качество распределения, полноту данных и защитные показатели. Быстрый отклик не заменяет сделки или NPV без отдельной проверки.</li></ul></details>
   </details>
   <div class="stage-toolbar"><nav class="tabs" aria-label="Этап эксперимента"><button type="button" data-stage="plan" aria-pressed="true">До запуска · сколько клиентов нужно?</button><button type="button" data-stage="actual" aria-pressed="false">После пилота · что получилось?</button></nav>
-  <details class="draft-panel"><summary>Черновик · сохранить или загрузить</summary><div class="draft-actions"><button type="button" id="save-draft">Сохранить черновик</button><button type="button" id="load-draft">Загрузить черновик</button><button type="button" id="save-plan-snapshot">Сохранить снимок плана</button><input type="file" id="draft-file" accept=".json,application/json" hidden><span id="draft-status" role="status" aria-live="polite">Только локальный файл .json</span></div></details></div>
+  <details class="draft-panel"><summary>Черновик · сохранить или загрузить<span id="draft-dirty" class="draft-dirty hidden" role="status"> · Несохранённые изменения</span></summary><div class="draft-actions"><button type="button" id="save-draft">Сохранить черновик</button><button type="button" id="load-draft">Загрузить черновик</button><button type="button" id="save-plan-snapshot">Сохранить снимок плана</button><input type="file" id="draft-file" accept=".json,application/json" hidden><span id="draft-status" role="status" aria-live="polite">Только локальный файл .json</span></div></details></div>
   <div class="layout">
     <section class="card" aria-label="Параметры расчета">
       <h2 id="form-title">Параметры эксперимента</h2>
@@ -217,6 +217,7 @@
   'use strict';
   const $=id=>document.getElementById(id), fmt=(v,d=0)=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:d}).format(v);
   const state={stage:'plan',metric:'share',advancedOpen:{threshold:false,splits:false},lastResult:null,planSnapshot:null,draftDirty:false,snapshotMismatch:false};
+  function setDraftDirty(dirty){state.draftDirty=dirty;$('draft-dirty').classList.toggle('hidden',!dirty)}
   const currency=()=>['₽','€','$','ед.'].includes($('currency').value)?$('currency').value:'₽';
   const metricName=()=>($('metric-name').value==='custom'?$('custom-metric').value.trim():$('metric-name').value)||'Показатель не назван';
   const metricRole=()=>$('metric-role').value==='primary'?'основной':'диагностический';
@@ -573,7 +574,7 @@
   function render(){closeHelp();setExampleOpen(false);document.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stage===state.stage)));document.querySelectorAll('[data-metric]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metric===state.metric)));$('plan-form').classList.toggle('hidden',state.stage!=='plan');$('actual-form').classList.toggle('hidden',state.stage!=='actual');$('save-plan-snapshot').classList.toggle('hidden',state.stage!=='plan');$('copy-plan-settings').textContent=state.planSnapshot?'Взять α, направление и сплит из снимка плана':'Взять α, направление и сплит из текущего плана';$('form-title').textContent=state.stage==='plan'?'Параметры эксперимента':'Фактические данные';document.querySelectorAll('[data-for]').forEach(el=>el.classList.toggle('hidden',!el.dataset.for.split(' ').includes(state.metric)));$('cg-n-label').textContent=state.metric==='amount'?'Клиентов с событием в КГ':'Клиентов в КГ';$('tg-n-label').textContent=state.metric==='amount'?'Клиентов с событием в ЦГ':'Клиентов в ЦГ';$('cg-mean-label').textContent=state.metric==='user'?'Средняя сумма на всех клиентов КГ':'Средняя сумма у клиентов с событием';$('tg-mean-label').textContent=state.metric==='user'?'Средняя сумма на всех клиентов ЦГ':'Средняя сумма у клиентов с событием';$('metric-explainer').textContent=state.metric==='share'?'Отклик — доля клиентов с выбранным событием.':state.metric==='amount'?'Среднее среди клиентов с событием: одно значение на клиента. Клиенты без события не входят.':'Среднее на всех распределённых клиентов: одно значение на клиента, включая нули и убытки.';update()}
   const metricPrecheckInputs=new Set(['metric-name','custom-metric','metric-role','denominator','actual-alpha','actual-sides']);
   function invalidateMetricPrecheck(){if(!$('precheck-metric').checked)return;$('precheck-metric').checked=false;$('precheck-metric-reset').classList.remove('hidden')}
-  document.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type!=='file')el.addEventListener('input',()=>{if(metricPrecheckInputs.has(el.id))invalidateMetricPrecheck();else if(el.id==='precheck-metric')$('precheck-metric-reset').classList.add('hidden');update()})});
+  document.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type!=='file')el.addEventListener('input',()=>{setDraftDirty(true);if(metricPrecheckInputs.has(el.id))invalidateMetricPrecheck();else if(el.id==='precheck-metric')$('precheck-metric-reset').classList.add('hidden');update()})});
   $('result-area').addEventListener('click',event=>{if(event.target.closest('[data-download-summary]'))downloadSummary();else if(event.target.closest('[data-jump-window]'))jumpToWindow();else if(event.target.closest('[data-jump-significance]')){const target=$('significance-results');target.focus();target.scrollIntoView({block:'center',behavior:'smooth'})}});
   function jumpToWindow(){$('metric-passport').open=true;$('metric-window').focus();$('metric-window').scrollIntoView({block:'center',behavior:'smooth'})}
   $('jump-window').addEventListener('click',jumpToWindow);
@@ -591,7 +592,7 @@
     if(state.stage!=='plan'||state.lastResult?.stage!=='plan'){$('draft-status').textContent='Исправьте поля плана перед сохранением снимка.';return}
     const fields=Object.fromEntries(snapshotFieldIds.map(id=>[id,$(id).value]));
     const snapshot=validatePlanSnapshot({format:'experiment-calculator-plan',version:1,createdAt:new Date().toISOString(),metric:state.metric,fields});
-    downloadJson(snapshot,'snimok-plana.json');state.planSnapshot=snapshot;
+    downloadJson(snapshot,'snimok-plana.json');state.planSnapshot=snapshot;setDraftDirty(true);
     $('plan-snapshot-status').textContent='Снимок плана доступен для сверки в этой сессии. Дата файла не доказывает фиксацию до запуска.';
     updatePlanSettingsDiff();
     $('draft-status').textContent='Снимок плана подготовлен для сохранения. Его локальная дата не доказывает фиксацию до запуска.';
@@ -599,11 +600,11 @@
   $('load-plan-snapshot').addEventListener('click',()=>$('plan-snapshot-file').click());
   $('plan-snapshot-file').addEventListener('change',async()=>{
     const file=$('plan-snapshot-file').files?.[0];if(!file)return;
-    try{if(file.size>65536)throw Error('size');state.planSnapshot=validatePlanSnapshot(JSON.parse(await file.text()));$('plan-snapshot-status').textContent='Снимок плана загружен для сверки. Дата файла не доказывает фиксацию до запуска.';render()}
+    try{if(file.size>65536)throw Error('size');state.planSnapshot=validatePlanSnapshot(JSON.parse(await file.text()));setDraftDirty(true);$('plan-snapshot-status').textContent='Снимок плана загружен для сверки. Дата файла не доказывает фиксацию до запуска.';render()}
     catch(e){$('plan-snapshot-status').textContent='Не удалось загрузить снимок плана: выберите JSON-файл снимка (до 64 КБ).'}
     finally{$('plan-snapshot-file').value=''}
   });
-  $('copy-plan-settings').addEventListener('click',()=>{const source=state.planSnapshot?.fields;if($('actual-alpha').value!==(source?.alpha??$('alpha').value)||$('actual-sides').value!==(source?.sides??$('sides').value))invalidateMetricPrecheck();$('actual-alpha').value=source?.alpha??$('alpha').value;$('actual-sides').value=source?.sides??$('sides').value;$('planned-split').value=source?.split??$('split').value;update()});
+  $('copy-plan-settings').addEventListener('click',()=>{const source=state.planSnapshot?.fields;if($('actual-alpha').value!==(source?.alpha??$('alpha').value)||$('actual-sides').value!==(source?.sides??$('sides').value))invalidateMetricPrecheck();$('actual-alpha').value=source?.alpha??$('alpha').value;$('actual-sides').value=source?.sides??$('sides').value;$('planned-split').value=source?.split??$('split').value;setDraftDirty(true);update()});
   const sharedMetricIds=['base-mean','base-sd','tg-sd-plan','cg-n','tg-n','cg-mean','tg-mean','cg-sd','tg-sd','min-useful'];
   const initialSharedValues=Object.fromEntries(sharedMetricIds.map(id=>[id,$(id).value]));
   const metricDrafts={};
@@ -614,7 +615,7 @@
     const data={format:'experiment-calculator-draft',version:1,stage:state.stage,metric:state.metric,fields,modeDrafts,planSnapshot:state.planSnapshot};
     const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download='chernovik-eksperimenta.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-    $('draft-status').textContent='Черновик подготовлен для сохранения на этом компьютере.';
+    setDraftDirty(false);$('draft-status').textContent='Скачивание черновика запрошено. Убедитесь, что файл появился на этом компьютере.';
   }
   function validateDraft(data){
     if(!data||data.format!=='experiment-calculator-draft'||data.version!==1||!['plan','actual'].includes(data.stage)||!['share','amount','user'].includes(data.metric)||!data.fields||typeof data.fields!=='object'||Array.isArray(data.fields)||!data.modeDrafts||typeof data.modeDrafts!=='object'||Array.isArray(data.modeDrafts))throw Error('format');
@@ -647,13 +648,13 @@
       $('precheck-own-data').checked=false;
       state.stage=draft.stage;state.metric=draft.metric;state.planSnapshot=draft.planSnapshot;
       $('plan-snapshot-status').textContent=state.planSnapshot?'Снимок плана восстановлен из черновика. Дата файла не доказывает фиксацию до запуска.':'Снимок плана не загружен. При необходимости загрузите отдельный JSON-файл.';
-      render();
+      render();setDraftDirty(draft.fields['precheck-own-data']);
       $('draft-status').textContent='Черновик загружен. Сверьте фактические числа перед итоговым выводом.';
     }catch(e){$('draft-status').textContent='Не удалось загрузить черновик: выберите JSON-файл, сохранённый этим калькулятором (до 64 КБ).'}
     finally{$('draft-file').value=''}
   });
-  document.querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>{state.stage=b.dataset.stage;render()}));
-  document.querySelectorAll('[data-metric]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.metric===state.metric)return;invalidateMetricPrecheck();metricDrafts[state.metric]=Object.fromEntries(sharedMetricIds.map(id=>[id,$(id).value]));state.metric=b.dataset.metric;const draft=metricDrafts[state.metric]||initialSharedValues;sharedMetricIds.forEach(id=>{$(id).value=draft[id]});render()}));
+  document.querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>{if(state.stage===b.dataset.stage)return;state.stage=b.dataset.stage;setDraftDirty(true);render()}));
+  document.querySelectorAll('[data-metric]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.metric===state.metric)return;invalidateMetricPrecheck();metricDrafts[state.metric]=Object.fromEntries(sharedMetricIds.map(id=>[id,$(id).value]));state.metric=b.dataset.metric;const draft=metricDrafts[state.metric]||initialSharedValues;sharedMetricIds.forEach(id=>{$(id).value=draft[id]});setDraftDirty(true);render()}));
   $('load-example').addEventListener('click',()=>setExampleOpen($('example-story').classList.contains('hidden')));
   function setMethodologyOpen(open){const panel=$('methodology-panel'),wasOpen=!panel.classList.contains('hidden');panel.classList.toggle('hidden',!open);$('methodology-toggle').setAttribute('aria-expanded',String(open));if(open)panel.focus?.();else if(wasOpen)$('methodology-toggle').focus?.()}
   $('methodology-toggle').addEventListener('click',()=>setMethodologyOpen($('methodology-panel').classList.contains('hidden')));
