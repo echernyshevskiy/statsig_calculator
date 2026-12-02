@@ -273,6 +273,8 @@ assert.match(result(), /Предварительно · проверьте ус�
 input('metric-window', '14 дней после распределения');
 input('tg-success', 650);
 assert.match(result(), /При отмеченных условиях · значимое улучшение/);
+assert.match(result(), /По вашим отметкам формальные условия расчёта выполнены/);
+assert.doesNotMatch(result(), /Условия статистической оценки подтверждены/);
 input('min-useful', 1);
 assert.match(result(), /эффект превышает введённый минимально полезный уровень/);
 assert.match(result(), /минимально полезный эффект от 1,00 п\. п\./);
@@ -314,7 +316,10 @@ assert.equal(savedDownload, 'itog-experimenta.txt');
 const summaryBlob = savedBlob;
 
 click('metric:amount');
+check('precheck-metric');
 assert.match(result(), /t-критерий Уэлча/);
+assert.match(result(), /По агрегатам нельзя проверить выбросы и форму распределения; просмотрите значения по клиентам/);
+assert.match(result(), /class="status warn">В каждой группе не меньше 30/);
 assert.match(result(), /Фактическая разница ЦГ − КГ · только среди клиентов с событием/);
 assert.match(result(), /class="conditional-caveat"/);
 assert(result().indexOf('class="conditional-caveat"') < result().indexOf('class="hero-readiness"'));
@@ -330,6 +335,7 @@ assert.match(result(), /Предварительно · проверьте ус�
 
 summaryBlob.text().then(async text => {
   assert.match(await conditionalSummaryBlob.text(), /Ограничение среднего при событии: сравниваются только клиенты с событием/);
+  assert.match(await conditionalSummaryBlob.text(), /Проверка исходных значений: по введённым агрегатам нельзя проверить выбросы/);
   const demoText = await demoSummaryBlob.text();
   assert.match(demoText, /ПРИМЕР РАСЧЁТА · ДЕМОНСТРАЦИОННЫЕ ЧИСЛА/);
   assert.match(demoText, /Не используйте эти числа для решения по пилоту/);
