@@ -314,14 +314,21 @@ const summaryBlob = savedBlob;
 
 click('metric:amount');
 assert.match(result(), /t-критерий Уэлча/);
+assert.match(result(), /Фактическая разница ЦГ − КГ · только среди клиентов с событием/);
+assert.match(result(), /class="conditional-caveat"/);
+assert(result().indexOf('class="conditional-caveat"') < result().indexOf('class="hero-readiness"'));
+clickExport();
+const conditionalSummaryBlob = savedBlob;
 assert.match(byId('passport-note').textContent, /одно значение на клиента/);
 click('metric:user');
 assert.match(result(), /В среднее входят и нулевые значения/);
+assert.doesNotMatch(result(), /class="conditional-caveat"/);
 click('metric:share');
 assert.equal(byId('precheck-metric').checked, false);
 assert.match(result(), /Предварительно · проверьте условия и метод/);
 
 summaryBlob.text().then(async text => {
+  assert.match(await conditionalSummaryBlob.text(), /Ограничение среднего при событии: сравниваются только клиенты с событием/);
   const demoText = await demoSummaryBlob.text();
   assert.match(demoText, /ПРИМЕР РАСЧЁТА · ДЕМОНСТРАЦИОННЫЕ ЧИСЛА/);
   assert.match(demoText, /Не используйте эти числа для решения по пилоту/);
